@@ -3,8 +3,14 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, ListView, DetailView
+from django.views.generic import (
+    CreateView,
+    ListView,
+    DetailView,
+    DeleteView,
+)
 
+from offers.models import Offer
 from services.models import Service
 from .forms import JobRequestForm
 from .models import JobRequest, RequestImage
@@ -185,3 +191,42 @@ class RequestDetailView(
             "services",
             "images"
         )
+
+
+class DeleteJobView(
+    LoginRequiredMixin,
+    UserPassesTestMixin,
+    DeleteView
+):
+    model = JobRequest
+    template_name = "requests/confirm_delete.html"
+    success_url = reverse_lazy("my_jobs")
+    context_object_name = "job"
+
+    def get_queryset(self):
+        return JobRequest.objects.filter(
+            client=self.request.user,
+            status=JobRequest.Status.OPEN
+        ).exclude(
+            offers__status=Offer.Status.ACCEPTED
+        ).distinct()
+
+    def test_func(self):
+        return self.request.user.role == "client"
+
+    def handle_no_permission(self):
+        if self.request.user.is_authenticated:
+            messages.error(
+                self.request,
+                "Нямате право да изтривате тази заявка."
+            )
+            return redirect("my_jobs")
+
+        return super().handle_no_permission()
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Заявката беше изтрита успешно."
+        )
+        return super().form_valid(form)

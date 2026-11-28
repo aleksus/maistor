@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h2>Потвърждение за изтриване</h2>
+
+        <p>
+            Сигурен ли си, че искаш да изтриеш заявката
+            <strong>{{ job.title }}</strong>?
+        </p>
+
+        <p class="text-danger">
+            Това действие не може да бъде отменено.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-danger">
+                Да, изтрий заявката
+            </button>
+
+            <a href="{% url 'my_jobs' %}" class="btn btn-secondary">
+                Отказ
+            </a>
+        </form>
+    </div>
+{% endblock %}

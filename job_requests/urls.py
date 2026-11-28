@@ -22,4 +22,10 @@ urlpatterns = [
         views.RequestDetailView.as_view(),
         name="request_detail"
     ),
+
+    path(
+        "delete/<int:pk>/",
+        views.DeleteJobView.as_view(),
+        name="delete_job"
+    ),
 ]

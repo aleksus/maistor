@@ -73,6 +73,12 @@
                 Виж получените оферти
             </a>
 
+            {% if job.status == "open" %}
+                <a href="{% url 'delete_job' job.pk %}" class="btn btn-danger btn-sm">
+                    Изтрий заявката
+                </a>
+            {% endif %}
+
         </div>
 
     {% empty %}
