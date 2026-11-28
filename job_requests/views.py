@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
+from django.db.models import F
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import (
@@ -146,13 +147,25 @@ class AvailableRequestsView(
                 services__id=int(service_id)
             )
 
-        return requests_list.distinct()
+        sort = self.request.GET.get("sort", "newest")
+
+        sort_options = {
+            "newest": ("-created_at",),
+            "oldest": ("created_at",),
+            "budget_low": (F("budget_max").asc(nulls_last=True),),
+            "budget_high": (F("budget_max").desc(nulls_last=True),),
+        }
+
+        ordering = sort_options.get(sort, sort_options["newest"])
+
+        return requests_list.distinct().order_by(*ordering)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         context.update({
             "services": Service.objects.all(),
+            "selected_sort": self.request.GET.get("sort", "newest"),
             "selected_city": self.request.GET.get("city", "").strip(),
             "selected_search": self.request.GET.get("search", "").strip(),
             "selected_service": self.request.GET.get("service", "").strip(),
@@ -231,6 +244,7 @@ class DeleteJobView(
             "Заявката беше изтрита успешно."
         )
         return super().form_valid(form)
+
 
 class UpdateJobView(
     LoginRequiredMixin,

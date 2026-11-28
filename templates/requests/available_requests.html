@@ -37,6 +37,28 @@
             {% endfor %}
         </select>
 
+        <select name="sort">
+            <option value="newest"
+                    {% if selected_sort == "newest" %}selected{% endif %}>
+                Най-нови първо
+            </option>
+
+            <option value="oldest"
+                    {% if selected_sort == "oldest" %}selected{% endif %}>
+                Най-стари първо
+            </option>
+
+            <option value="budget_low"
+                    {% if selected_sort == "budget_low" %}selected{% endif %}>
+                Най-нисък бюджет
+            </option>
+
+            <option value="budget_high"
+                    {% if selected_sort == "budget_high" %}selected{% endif %}>
+                Най-висок бюджет
+            </option>
+        </select>
+
         <button type="submit">Филтрирай</button>
 
         <a href="{% url 'available_requests' %}">Изчисти</a>

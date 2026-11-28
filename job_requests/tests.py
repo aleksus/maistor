@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from datetime import timedelta
 
+from django.utils import timezone
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
 from offers.models import Offer
@@ -390,3 +392,241 @@ class JobRequestUpdateViewTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 404)
+
+
+
+class AvailableRequestsViewTests(TestCase):
+
+    def setUp(self):
+        User = get_user_model()
+
+        self.master = User.objects.create_user(
+            username="available_master",
+            email="available_master@example.com",
+            password="TestPassword123!",
+            role="master",
+        )
+
+        self.client_user = User.objects.create_user(
+            username="available_client",
+            email="available_client@example.com",
+            password="TestPassword123!",
+            role="client",
+        )
+
+        self.category = ServiceCategory.objects.create(
+            name="Ремонт",
+        )
+
+        self.bathroom_service = Service.objects.create(
+            name="Ремонт на баня",
+            category=self.category,
+        )
+
+        self.painting_service = Service.objects.create(
+            name="Боядисване",
+            category=self.category,
+        )
+
+        self.job_bathroom = JobRequest.objects.create(
+            client=self.client_user,
+            title="Ремонт на баня",
+            description="Основен ремонт на баня.",
+            city="Бургас",
+            address="ул. Александровска 10",
+            budget_min=200,
+            budget_max=1000,
+        )
+
+        self.job_painting = JobRequest.objects.create(
+            client=self.client_user,
+            title="Боядисване на апартамент",
+            description="Боядисване на две стаи.",
+            city="София",
+            address="бул. България 10",
+            budget_min=100,
+            budget_max=300,
+        )
+
+        self.job_kitchen = JobRequest.objects.create(
+            client=self.client_user,
+            title="Ремонт на кухня",
+            description="Ремонт на кухненско помещение.",
+            city="Бургас",
+            address="ул. Морска 5",
+            budget_min=300,
+            budget_max=600,
+        )
+
+        self.job_bathroom.services.add(self.bathroom_service)
+        self.job_painting.services.add(self.painting_service)
+        self.job_kitchen.services.add(self.painting_service)
+
+        now = timezone.now()
+
+        JobRequest.objects.filter(
+            pk=self.job_bathroom.pk
+        ).update(created_at=now - timedelta(days=3))
+
+        JobRequest.objects.filter(
+            pk=self.job_painting.pk
+        ).update(created_at=now - timedelta(days=2))
+
+        JobRequest.objects.filter(
+            pk=self.job_kitchen.pk
+        ).update(created_at=now - timedelta(days=1))
+
+        self.url = reverse("available_requests")
+
+        self.client.force_login(self.master)
+
+    def get_result_ids(self, response):
+        return list(
+            response.context["requests"].values_list("id", flat=True)
+        )
+
+    def test_master_can_view_available_requests(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertTemplateUsed(
+            response,
+            "requests/available_requests.html",
+        )
+
+        self.assertEqual(
+            len(response.context["requests"]),
+            3,
+        )
+
+    def test_search_filters_requests_by_title(self):
+        response = self.client.get(
+            self.url,
+            {"search": "баня"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            self.get_result_ids(response),
+            [self.job_bathroom.pk],
+        )
+
+    def test_city_filter_works(self):
+        response = self.client.get(
+            self.url,
+            {"city": "Бургас"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            set(self.get_result_ids(response)),
+            {
+                self.job_bathroom.pk,
+                self.job_kitchen.pk,
+            },
+        )
+
+    def test_service_filter_works(self):
+        response = self.client.get(
+            self.url,
+            {"service": str(self.bathroom_service.pk)},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            self.get_result_ids(response),
+            [self.job_bathroom.pk],
+        )
+
+    def test_multiple_filters_work_together(self):
+        response = self.client.get(
+            self.url,
+            {
+                "city": "Бургас",
+                "service": str(self.painting_service.pk),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            self.get_result_ids(response),
+            [self.job_kitchen.pk],
+        )
+
+    def test_requests_are_sorted_newest_first_by_default(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            self.get_result_ids(response),
+            [
+                self.job_kitchen.pk,
+                self.job_painting.pk,
+                self.job_bathroom.pk,
+            ],
+        )
+
+    def test_requests_can_be_sorted_oldest_first(self):
+        response = self.client.get(
+            self.url,
+            {"sort": "oldest"},
+        )
+
+        self.assertEqual(
+            self.get_result_ids(response),
+            [
+                self.job_bathroom.pk,
+                self.job_painting.pk,
+                self.job_kitchen.pk,
+            ],
+        )
+
+    def test_requests_can_be_sorted_by_lowest_budget(self):
+        response = self.client.get(
+            self.url,
+            {"sort": "budget_low"},
+        )
+
+        self.assertEqual(
+            self.get_result_ids(response),
+            [
+                self.job_painting.pk,
+                self.job_kitchen.pk,
+                self.job_bathroom.pk,
+            ],
+        )
+
+    def test_requests_can_be_sorted_by_highest_budget(self):
+        response = self.client.get(
+            self.url,
+            {"sort": "budget_high"},
+        )
+
+        self.assertEqual(
+            self.get_result_ids(response),
+            [
+                self.job_bathroom.pk,
+                self.job_kitchen.pk,
+                self.job_painting.pk,
+            ],
+        )
+
+    def test_client_cannot_view_available_requests(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("home"))
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        self.client.logout()
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
