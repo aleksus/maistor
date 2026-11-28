@@ -240,3 +240,153 @@ class JobRequestDeleteViewTests(TestCase):
         self.assertIn("next=", response.url)
 
 
+class JobRequestUpdateViewTests(TestCase):
+
+    def setUp(self):
+        User = get_user_model()
+
+        self.client_user = User.objects.create_user(
+            username="edit_client",
+            email="edit_client@example.com",
+            password="TestPassword123!",
+            role="client",
+        )
+
+        self.other_client = User.objects.create_user(
+            username="other_edit_client",
+            email="other_edit_client@example.com",
+            password="TestPassword123!",
+            role="client",
+        )
+
+        self.master = User.objects.create_user(
+            username="edit_master",
+            email="edit_master@example.com",
+            password="TestPassword123!",
+            role="master",
+        )
+
+        self.category = ServiceCategory.objects.create(
+            name="Ремонт"
+        )
+
+        self.service = Service.objects.create(
+            name="Ремонт на баня",
+            category=self.category,
+        )
+
+        self.job = JobRequest.objects.create(
+            client=self.client_user,
+            title="Стара заявка",
+            description="Старо описание",
+            city="Бургас",
+            address="Стар адрес",
+        )
+
+        self.job.services.add(self.service)
+
+        self.url = reverse(
+            "edit_job",
+            kwargs={"pk": self.job.pk},
+        )
+
+    def get_valid_data(self):
+        return {
+            "title": "Редактирана заявка",
+            "description": "Ново описание на ремонта.",
+            "city": "София",
+            "address": "бул. България 10",
+            "budget_min": "300.00",
+            "budget_max": "1200.00",
+            "services": [self.service.pk],
+            "deadline": "",
+        }
+
+    def test_client_can_open_edit_page(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "requests/edit_job.html",
+        )
+
+    def test_client_can_edit_own_open_job(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.post(
+            self.url,
+            data=self.get_valid_data(),
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("my_jobs"),
+        )
+
+        self.job.refresh_from_db()
+
+        self.assertEqual(
+            self.job.title,
+            "Редактирана заявка",
+        )
+        self.assertEqual(self.job.city, "София")
+
+    def test_client_cannot_edit_another_clients_job(self):
+        self.client.force_login(self.other_client)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 404)
+
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.title, "Стара заявка")
+
+    def test_client_cannot_edit_job_in_progress(self):
+        self.job.status = JobRequest.Status.IN_PROGRESS
+        self.job.save()
+
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_master_cannot_edit_job(self):
+        self.client.force_login(self.master)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("my_jobs"))
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
+
+    def test_client_cannot_edit_job_with_accepted_offer(self):
+        master_profile = MasterProfile.objects.create(
+            user=self.master,
+            description="Опитен майстор",
+            experience_years=5,
+            city="Бургас",
+        )
+
+        Offer.objects.create(
+            job_request=self.job,
+            master=master_profile,
+            price="500.00",
+            message="Ще извърша ремонта.",
+            estimated_days=5,
+            status=Offer.Status.ACCEPTED,
+        )
+
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 404)

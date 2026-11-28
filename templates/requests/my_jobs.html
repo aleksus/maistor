@@ -77,6 +77,10 @@
                 <a href="{% url 'delete_job' job.pk %}" class="btn btn-danger btn-sm">
                     Изтрий заявката
                 </a>
+
+                <a href="{% url 'edit_job' job.pk %}" class="btn btn-warning btn-sm">
+                    Редактирай заявката
+                </a>
             {% endif %}
 
         </div>

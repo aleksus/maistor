@@ -28,4 +28,10 @@ urlpatterns = [
         views.DeleteJobView.as_view(),
         name="delete_job"
     ),
+
+    path(
+        "edit/<int:pk>/",
+        views.UpdateJobView.as_view(),
+        name="edit_job"
+    ),
 ]
