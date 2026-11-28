@@ -9,6 +9,16 @@ urlpatterns = [
         name="create_offer"
     ),
     path(
+        "my-offers/",
+        views.MasterOffersView.as_view(),
+        name="master_offers"
+    ),
+    path(
+        "edit/<int:pk>/",
+        views.UpdateOfferView.as_view(),
+        name="edit_offer"
+    ),
+    path(
         "request/<int:request_id>/",
         views.RequestOffersView.as_view(),
         name="request_offers"

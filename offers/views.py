@@ -4,7 +4,8 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import CreateView, ListView
-
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, ListView, UpdateView
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
 from .forms import OfferForm
@@ -123,6 +124,34 @@ class RequestOffersView(RoleRequiredMixin, ListView):
         context["job"] = self.get_job()
         return context
 
+
+class UpdateOfferView(RoleRequiredMixin, UpdateView):
+    model = Offer
+    form_class = OfferForm
+    template_name = "offers/edit_offer.html"
+    success_url = reverse_lazy("available_requests")
+    context_object_name = "offer"
+
+    required_role = "master"
+    permission_message = "Само майстори могат да редактират оферти."
+
+    def get_queryset(self):
+        return Offer.objects.filter(
+            master__user=self.request.user,
+            status=Offer.Status.PENDING,
+        ).select_related("job_request")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["job"] = self.object.job_request
+        return context
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Офертата беше редактирана успешно."
+        )
+        return super().form_valid(form)
 
 class AcceptOfferView(RoleRequiredMixin, View):
     required_role = "client"
@@ -267,3 +296,54 @@ class CompleteOrderView(RoleRequiredMixin, View):
         )
 
         return redirect("master_orders")
+
+
+class MasterOffersView(RoleRequiredMixin, ListView):
+    model = Offer
+    template_name = "offers/master_offers.html"
+    context_object_name = "offers"
+
+    required_role = "master"
+    permission_message = "Само майстори могат да разглеждат своите оферти."
+
+    def get_queryset(self):
+        master = get_object_or_404(
+            MasterProfile,
+            user=self.request.user
+        )
+
+        return Offer.objects.filter(
+            master=master
+        ).select_related(
+            "job_request",
+            "job_request__client"
+        ).order_by("-created_at")
+
+
+class UpdateOfferView(RoleRequiredMixin, UpdateView):
+    model = Offer
+    form_class = OfferForm
+    template_name = "offers/edit_offer.html"
+    success_url = reverse_lazy("master_offers")
+    context_object_name = "offer"
+
+    required_role = "master"
+    permission_message = "Само майстори могат да редактират оферти."
+
+    def get_queryset(self):
+        return Offer.objects.filter(
+            master__user=self.request.user,
+            status=Offer.Status.PENDING,
+        ).select_related("job_request")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["job"] = self.object.job_request
+        return context
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Офертата беше редактирана успешно."
+        )
+        return super().form_valid(form)

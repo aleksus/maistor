@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Моите оферти | Majstor.bg{% endblock %}
+
+{% block content %}
+
+    <h1 class="mb-4">Моите оферти</h1>
+
+    {% if offers %}
+        <div class="row g-4">
+
+            {% for offer in offers %}
+                <div class="col-md-6">
+                    <div class="card h-100 p-4">
+
+                        <h4>{{ offer.job_request.title }}</h4>
+
+                        <p>
+                            <strong>Клиент:</strong>
+                            {{ offer.job_request.client.username }}
+                        </p>
+
+                        <p>
+                            <strong>Град:</strong>
+                            {{ offer.job_request.city }}
+                        </p>
+
+                        <p>
+                            <strong>Предложена цена:</strong>
+                            {{ offer.price }} €
+                        </p>
+
+                        <p>
+                            <strong>Очакван срок:</strong>
+                            {{ offer.estimated_days }} дни
+                        </p>
+
+                        <p>
+                            <strong>Съобщение:</strong>
+                            {{ offer.message }}
+                        </p>
+
+                        <p>
+                            <strong>Изпратена на:</strong>
+                            {{ offer.created_at|date:"d.m.Y H:i" }}
+                        </p>
+
+                        <p>
+                            <strong>Статус на офертата:</strong>
+                            {{ offer.get_status_display }}
+                        </p>
+
+                        <p>
+                            <strong>Статус на заявката:</strong>
+                            {{ offer.job_request.get_status_display }}
+                        </p>
+
+                        {% if offer.status == "pending" %}
+                            <a
+                                    href="{% url 'edit_offer' offer.pk %}"
+                                    class="btn btn-warning"
+                            >
+                                Редактирай офертата
+                            </a>
+                        {% endif %}
+
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="alert alert-info">
+            Все още нямаш изпратени оферти.
+        </div>
+    {% endif %}
+
+    <a href="{% url 'available_requests' %}"
+       class="btn btn-outline-secondary mt-4">
+        Разгледай свободните заявки
+    </a>
+
+{% endblock %}
