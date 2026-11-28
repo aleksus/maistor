@@ -2,10 +2,10 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
-from django.views import View
-from django.views.generic import CreateView, ListView
 from django.urls import reverse_lazy
+from django.views import View
 from django.views.generic import CreateView, ListView, UpdateView
+
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
 from .forms import OfferForm
@@ -124,34 +124,6 @@ class RequestOffersView(RoleRequiredMixin, ListView):
         context["job"] = self.get_job()
         return context
 
-
-class UpdateOfferView(RoleRequiredMixin, UpdateView):
-    model = Offer
-    form_class = OfferForm
-    template_name = "offers/edit_offer.html"
-    success_url = reverse_lazy("available_requests")
-    context_object_name = "offer"
-
-    required_role = "master"
-    permission_message = "Само майстори могат да редактират оферти."
-
-    def get_queryset(self):
-        return Offer.objects.filter(
-            master__user=self.request.user,
-            status=Offer.Status.PENDING,
-        ).select_related("job_request")
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["job"] = self.object.job_request
-        return context
-
-    def form_valid(self, form):
-        messages.success(
-            self.request,
-            "Офертата беше редактирана успешно."
-        )
-        return super().form_valid(form)
 
 class AcceptOfferView(RoleRequiredMixin, View):
     required_role = "client"
