@@ -1,4 +1,6 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -256,3 +258,146 @@ class ClientProfileFormTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn("address", form.errors)
+
+
+class SetupGroupsCommandTests(TestCase):
+    def setUp(self):
+        self.client_user = User.objects.create_user(
+            username="groups_client",
+            email="groups_client@example.com",
+            password="TestPassword123!",
+            role=User.Role.CLIENT,
+        )
+        self.master_user = User.objects.create_user(
+            username="groups_master",
+            email="groups_master@example.com",
+            password="TestPassword123!",
+            role=User.Role.MASTER,
+        )
+
+        call_command("setup_groups")
+
+    def test_both_groups_are_created(self):
+        self.assertTrue(
+            Group.objects.filter(name="Клиенти").exists()
+        )
+        self.assertTrue(
+            Group.objects.filter(name="Майстори").exists()
+        )
+
+    def test_client_group_has_expected_permissions(self):
+        group = Group.objects.get(name="Клиенти")
+
+        actual_permissions = set(
+            group.permissions.values_list(
+                "content_type__app_label",
+                "codename",
+            )
+        )
+
+        expected_permissions = {
+            ("requests", "add_jobrequest"),
+            ("requests", "view_jobrequest"),
+            ("requests", "change_jobrequest"),
+            ("offers", "view_offer"),
+            ("services", "view_service"),
+            ("services", "view_servicecategory"),
+        }
+
+        self.assertEqual(actual_permissions, expected_permissions)
+
+    def test_master_group_has_expected_permissions(self):
+        group = Group.objects.get(name="Майстори")
+
+        actual_permissions = set(
+            group.permissions.values_list(
+                "content_type__app_label",
+                "codename",
+            )
+        )
+
+        expected_permissions = {
+            ("requests", "view_jobrequest"),
+            ("offers", "add_offer"),
+            ("offers", "view_offer"),
+            ("services", "view_service"),
+            ("services", "view_servicecategory"),
+        }
+
+        self.assertEqual(actual_permissions, expected_permissions)
+
+    def test_existing_users_are_assigned_to_correct_groups(self):
+        self.assertTrue(
+            self.client_user.groups.filter(name="Клиенти").exists()
+        )
+        self.assertTrue(
+            self.master_user.groups.filter(name="Майстори").exists()
+        )
+
+    def test_command_can_be_run_more_than_once(self):
+        call_command("setup_groups")
+
+        self.assertEqual(
+            Group.objects.filter(name="Клиенти").count(),
+            1,
+        )
+        self.assertEqual(
+            Group.objects.filter(name="Майстори").count(),
+            1,
+        )
+
+
+class RegisterGroupAssignmentTests(TestCase):
+    def test_client_is_added_to_clients_group(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "username": "registered_client",
+                "email": "registered_client@example.com",
+                "phone": "0888123456",
+                "role": User.Role.CLIENT,
+                "password1": "StrongPassword123!",
+                "password2": "StrongPassword123!",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("client_profile_setup"),
+        )
+
+        user = User.objects.get(username="registered_client")
+
+        self.assertTrue(
+            user.groups.filter(name="Клиенти").exists()
+        )
+        self.assertTrue(
+            ClientProfile.objects.filter(user=user).exists()
+        )
+
+    def test_master_is_added_to_masters_group(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "username": "registered_master",
+                "email": "registered_master@example.com",
+                "phone": "0888123456",
+                "role": User.Role.MASTER,
+                "password1": "StrongPassword123!",
+                "password2": "StrongPassword123!",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("master_profile_setup"),
+        )
+
+        user = User.objects.get(username="registered_master")
+
+        self.assertTrue(
+            user.groups.filter(name="Майстори").exists()
+        )
+        self.assertTrue(
+            MasterProfile.objects.filter(user=user).exists()
+        )
