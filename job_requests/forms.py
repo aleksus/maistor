@@ -22,8 +22,8 @@ class JobRequestForm(forms.ModelForm):
             "description": "Описание на необходимата работа",
             "city": "Град",
             "address": "Адрес на обекта",
-            "budget_min": "Минимален бюджет (лв.)",
-            "budget_max": "Максимален бюджет (лв.)",
+            "budget_min": "Минимален бюджет (€)",
+            "budget_max": "Максимален бюджет (€)",
             "services": "Видове услуги",
             "deadline": "Желан краен срок",
         }

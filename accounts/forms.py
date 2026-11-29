@@ -108,7 +108,7 @@ class MasterProfileForm(forms.ModelForm):
             "experience_years": "Години опит",
             "city": "Град",
             "address": "Адрес",
-            "price_from": "Начална цена (лв.)",
+            "price_from": "Начална цена (€)",
             "services": "Предлагани услуги",
         }
         help_texts = {
