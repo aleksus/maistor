@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Страницата не е намерена | Majstor.bg{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-1 fw-bold">404</h1>
+    <h2>Страницата не е намерена</h2>
+    <p class="text-muted">
+        Страницата, която търсиш, не съществува или е преместена.
+    </p>
+    <a href="{% url 'home' %}" class="btn btn-primary">
+        Към началната страница
+    </a>
+</div>
+{% endblock %}
