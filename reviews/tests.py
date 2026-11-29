@@ -68,6 +68,26 @@ class ReviewFormTests(TestCase):
 
             self.assertTrue(form.is_valid(), form.errors)
 
+    def test_comment_has_custom_placeholder(self):
+        form = ReviewForm()
+
+        self.assertEqual(
+            form.fields["comment"].widget.attrs["placeholder"],
+            "Сподели впечатленията си от работата на майстора...",
+        )
+
+    def test_comment_has_custom_required_error_message(self):
+        data = self.get_valid_data()
+        data["comment"] = ""
+
+        form = ReviewForm(data=data)
+
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["comment"][0],
+            "Моля, напиши своя отзив.",
+        )
+
 
 class ReviewViewTestMixin:
 

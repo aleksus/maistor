@@ -1,9 +1,10 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
-from datetime import timedelta
-
 from django.utils import timezone
+
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
 from offers.models import Offer
@@ -102,6 +103,51 @@ class JobRequestFormTests(TestCase):
         form = JobRequestForm(data=data)
 
         self.assertTrue(form.is_valid(), form.errors)
+
+    def test_form_fields_have_placeholders(self):
+        form = JobRequestForm()
+
+        self.assertEqual(
+            form.fields["title"].widget.attrs["placeholder"],
+            "Например: Ремонт на баня",
+        )
+        self.assertEqual(
+            form.fields["description"].widget.attrs["placeholder"],
+            "Опиши подробно каква работа трябва да се извърши...",
+        )
+        self.assertEqual(
+            form.fields["city"].widget.attrs["placeholder"],
+            "Например: Бургас",
+        )
+        self.assertEqual(
+            form.fields["budget_min"].widget.attrs["placeholder"],
+            "Например: 200",
+        )
+
+    def test_budget_validation_has_custom_error_message(self):
+        data = self.get_valid_data()
+        data["budget_min"] = "1500.00"
+        data["budget_max"] = "1000.00"
+
+        form = JobRequestForm(data=data)
+
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["__all__"][0],
+            "Минималният бюджет не може да бъде по-голям от максималния.",
+        )
+
+    def test_required_title_has_custom_error_message(self):
+        data = self.get_valid_data()
+        data["title"] = ""
+
+        form = JobRequestForm(data=data)
+
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["title"][0],
+            "Моля, въведи заглавие на заявката.",
+        )
 
 
 class JobRequestDeleteViewTests(TestCase):
@@ -392,7 +438,6 @@ class JobRequestUpdateViewTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 404)
-
 
 
 class AvailableRequestsViewTests(TestCase):

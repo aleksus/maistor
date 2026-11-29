@@ -1,8 +1,10 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
-from datetime import timedelta
 from django.utils import timezone
+
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
 from .forms import OfferForm
@@ -137,6 +139,46 @@ class OfferFormTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn("estimated_days", form.errors)
+
+    def test_form_fields_have_placeholders(self):
+        form = OfferForm()
+
+        self.assertEqual(
+            form.fields["price"].widget.attrs["placeholder"],
+            "Например: 250",
+        )
+        self.assertEqual(
+            form.fields["message"].widget.attrs["placeholder"],
+            "Опиши как ще изпълниш работата...",
+        )
+        self.assertEqual(
+            form.fields["estimated_days"].widget.attrs["placeholder"],
+            "Например: 3",
+        )
+
+    def test_zero_price_has_custom_error_message(self):
+        data = self.get_valid_data()
+        data["price"] = "0"
+
+        form = OfferForm(data=data)
+
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["price"][0],
+            "Цената трябва да бъде по-голяма от 0.",
+        )
+
+    def test_zero_estimated_days_has_custom_error_message(self):
+        data = self.get_valid_data()
+        data["estimated_days"] = "0"
+
+        form = OfferForm(data=data)
+
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["estimated_days"][0],
+            "Срокът трябва да бъде поне 1 ден.",
+        )
 
 
 class OfferViewTestMixin:
