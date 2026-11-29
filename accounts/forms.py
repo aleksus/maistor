@@ -15,6 +15,60 @@ class UserRegisterForm(UserCreationForm):
             "password1",
             "password2",
         ]
+        labels = {
+            "username": "Потребителско име",
+            "email": "Имейл адрес",
+            "phone": "Телефон",
+            "role": "Регистрирам се като",
+        }
+        help_texts = {
+            "username": "Избери уникално потребителско име.",
+            "email": "Използвай валиден имейл адрес.",
+            "phone": "Въведи телефон за връзка.",
+            "role": "Избери дали си клиент или майстор.",
+        }
+        error_messages = {
+            "username": {
+                "required": "Потребителското име е задължително.",
+                "unique": "Това потребителско име вече е заето.",
+            },
+            "email": {
+                "required": "Имейл адресът е задължителен.",
+                "invalid": "Въведи валиден имейл адрес.",
+                "unique": "Този имейл адрес вече е регистриран.",
+            },
+            "phone": {
+                "max_length": "Телефонът не може да надвишава 20 символа.",
+            },
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["username"].widget.attrs.update({
+            "placeholder": "Например: ivan123",
+        })
+        self.fields["email"].widget.attrs.update({
+            "placeholder": "Например: ivan@example.com",
+        })
+        self.fields["phone"].widget.attrs.update({
+            "placeholder": "Например: 0888123456",
+        })
+        self.fields["role"].empty_label = "Избери роля"
+        self.fields["password1"].label = "Парола"
+        self.fields["password1"].help_text = (
+            "Използвай поне 8 символа и избягвай лесни за отгатване пароли."
+        )
+        self.fields["password1"].widget.attrs.update({
+            "placeholder": "Въведи парола",
+        })
+        self.fields["password2"].label = "Потвърди паролата"
+        self.fields["password2"].help_text = (
+            "Въведи повторно същата парола."
+        )
+        self.fields["password2"].widget.attrs.update({
+            "placeholder": "Повтори паролата",
+        })
 
     def clean_role(self):
         role = self.cleaned_data["role"]
@@ -61,6 +115,29 @@ class MasterProfileForm(forms.ModelForm):
             "description": "Опишете опита си и услугите, които предлагате.",
             "experience_years": "Посочете броя години професионален опит.",
             "price_from": "Посочете минималната цена за услугите си.",
+            "services": "Изберете услугите, които предлагате.",
+        }
+        error_messages = {
+            "description": {
+                "required": "Описанието е задължително.",
+            },
+            "experience_years": {
+                "required": "Посочете годините си опит.",
+                "invalid": "Въведете валиден брой години.",
+                "min_value": "Годините опит не могат да бъдат отрицателни.",
+            },
+            "city": {
+                "required": "Градът е задължителен.",
+                "max_length": "Името на града не може да надвишава 100 символа.",
+            },
+            "address": {
+                "max_length": "Адресът не може да надвишава 255 символа.",
+            },
+            "price_from": {
+                "invalid": "Въведете валидна цена.",
+                "max_digits": "Цената съдържа прекалено много цифри.",
+                "max_decimal_places": "Цената може да има най-много два знака след десетичната запетая.",
+            },
         }
 
     def __init__(self, *args, **kwargs):
@@ -69,6 +146,26 @@ class MasterProfileForm(forms.ModelForm):
         if self.instance and self.instance.pk:
             self.fields["username"].initial = self.instance.user.username
             self.fields["email"].initial = self.instance.user.email
+
+        self.fields["description"].widget.attrs.update({
+            "placeholder": "Опишете своя опит и предлаганите услуги...",
+            "rows": 5,
+        })
+        self.fields["experience_years"].widget.attrs.update({
+            "placeholder": "Например: 5",
+            "min": 0,
+        })
+        self.fields["city"].widget.attrs.update({
+            "placeholder": "Например: София",
+        })
+        self.fields["address"].widget.attrs.update({
+            "placeholder": "Например: бул. България 10",
+        })
+        self.fields["price_from"].widget.attrs.update({
+            "placeholder": "Например: 50.00",
+            "min": 0,
+            "step": "0.01",
+        })
 
 
 class ClientProfileForm(forms.ModelForm):
