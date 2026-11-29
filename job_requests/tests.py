@@ -1,7 +1,7 @@
 from datetime import timedelta
 
-from django.core.management import call_command
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -526,6 +526,8 @@ class AvailableRequestsViewTests(TestCase):
 
         self.url = reverse("available_requests")
 
+        call_command("setup_groups")
+
         self.client.force_login(self.master)
 
     def get_result_ids(self, response):
@@ -678,3 +680,73 @@ class AvailableRequestsViewTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertIn("next=", response.url)
+
+
+class RequestDetailViewTests(TestCase):
+
+    def setUp(self):
+        User = get_user_model()
+
+        self.master = User.objects.create_user(
+            username="detail_master",
+            email="detail_master@example.com",
+            password="TestPassword123!",
+            role="master",
+        )
+
+        self.client_user = User.objects.create_user(
+            username="detail_client",
+            email="detail_client@example.com",
+            password="TestPassword123!",
+            role="client",
+        )
+
+        self.job = JobRequest.objects.create(
+            client=self.client_user,
+            title="Ремонт на баня",
+            description="Основен ремонт на баня.",
+            city="Бургас",
+            address="ул. Александровска 10",
+        )
+
+        self.url = reverse(
+            "request_detail",
+            kwargs={"pk": self.job.pk},
+        )
+
+        call_command("setup_groups")
+
+    def test_master_can_view_open_request(self):
+        self.client.force_login(self.master)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "requests/request_detail.html",
+        )
+
+    def test_client_cannot_view_request_details(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("home"))
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
+
+    def test_master_cannot_view_closed_request(self):
+        self.job.status = JobRequest.Status.COMPLETED
+        self.job.save()
+
+        self.client.force_login(self.master)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 404)

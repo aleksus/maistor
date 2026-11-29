@@ -106,12 +106,14 @@ class MyJobsView(
 
 class AvailableRequestsView(
     LoginRequiredMixin,
+    PermissionRequiredMixin,
     UserPassesTestMixin,
     ListView
 ):
     model = JobRequest
     template_name = "requests/available_requests.html"
     context_object_name = "requests"
+    permission_required = "requests.view_jobrequest"
 
     def test_func(self):
         return self.request.user.role == "master"
@@ -184,12 +186,14 @@ class AvailableRequestsView(
 
 class RequestDetailView(
     LoginRequiredMixin,
+    PermissionRequiredMixin,
     UserPassesTestMixin,
     DetailView
 ):
     model = JobRequest
     template_name = "requests/request_detail.html"
     context_object_name = "job"
+    permission_required = "requests.view_jobrequest"
 
     def test_func(self):
         return self.request.user.role == "master"
