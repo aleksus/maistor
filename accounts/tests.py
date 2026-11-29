@@ -2,7 +2,11 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .forms import MasterProfileForm
+from .forms import (
+    MasterProfileForm,
+    UserRegisterForm,
+    ClientProfileForm,
+)
 from .models import ClientProfile
 from .models import MasterProfile
 
@@ -138,3 +142,117 @@ class ClientProfileUpdateViewTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertIn("next=", response.url)
+
+
+class UserRegisterFormTests(TestCase):
+    def test_valid_client_registration(self):
+        form = UserRegisterForm(data={
+            "username": "newclient",
+            "email": "newclient@example.com",
+            "phone": "0888123456",
+            "role": User.Role.CLIENT,
+            "password1": "StrongPassword123!",
+            "password2": "StrongPassword123!",
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_valid_master_registration(self):
+        form = UserRegisterForm(data={
+            "username": "newmaster",
+            "email": "newmaster@example.com",
+            "phone": "0888123456",
+            "role": User.Role.MASTER,
+            "password1": "StrongPassword123!",
+            "password2": "StrongPassword123!",
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_invalid_role_is_rejected(self):
+        form = UserRegisterForm(data={
+            "username": "invalidrole",
+            "email": "invalid@example.com",
+            "phone": "0888123456",
+            "role": "admin",
+            "password1": "StrongPassword123!",
+            "password2": "StrongPassword123!",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("role", form.errors)
+
+    def test_password_mismatch_is_rejected(self):
+        form = UserRegisterForm(data={
+            "username": "passwordtest",
+            "email": "password@example.com",
+            "phone": "0888123456",
+            "role": User.Role.CLIENT,
+            "password1": "StrongPassword123!",
+            "password2": "DifferentPassword123!",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("password2", form.errors)
+
+    def test_invalid_email_is_rejected(self):
+        form = UserRegisterForm(data={
+            "username": "bademail",
+            "email": "not-an-email",
+            "phone": "0888123456",
+            "role": User.Role.CLIENT,
+            "password1": "StrongPassword123!",
+            "password2": "StrongPassword123!",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("email", form.errors)
+
+    def test_registration_fields_have_custom_labels_and_placeholders(self):
+        form = UserRegisterForm()
+
+        self.assertEqual(form.fields["username"].label, "Потребителско име")
+        self.assertEqual(
+            form.fields["username"].widget.attrs["placeholder"],
+            "Например: ivan123",
+        )
+        self.assertEqual(
+            form.fields["email"].widget.attrs["placeholder"],
+            "Например: ivan@example.com",
+        )
+        self.assertEqual(
+            form.fields["password1"].label,
+            "Парола",
+        )
+
+
+class ClientProfileFormTests(TestCase):
+    def test_city_and_address_have_placeholders(self):
+        form = ClientProfileForm()
+
+        self.assertEqual(
+            form.fields["city"].widget.attrs["placeholder"],
+            "Например: София",
+        )
+        self.assertEqual(
+            form.fields["address"].widget.attrs["placeholder"],
+            "Например: бул. България 10",
+        )
+
+    def test_city_max_length_is_validated(self):
+        form = ClientProfileForm(data={
+            "city": "А" * 101,
+            "address": "",
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("city", form.errors)
+
+    def test_address_max_length_is_validated(self):
+        form = ClientProfileForm(data={
+            "city": "София",
+            "address": "А" * 256,
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("address", form.errors)
