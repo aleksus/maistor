@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, PermissionRequiredMixin
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -30,12 +30,18 @@ class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
         return super().handle_no_permission()
 
 
-class CreateOfferView(RoleRequiredMixin, CreateView):
+class CreateOfferView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UserPassesTestMixin,
+    CreateView
+):
     model = Offer
     form_class = OfferForm
     template_name = "offers/create_offer.html"
 
     required_role = "master"
+    permission_required = "offers.add_offer"
     permission_message = "Само майстори могат да изпращат оферти."
 
     def get_master(self):
@@ -89,12 +95,17 @@ class CreateOfferView(RoleRequiredMixin, CreateView):
         return redirect("request_detail", pk=job.pk)
 
 
-class RequestOffersView(RoleRequiredMixin, ListView):
+class RequestOffersView(
+    RoleRequiredMixin,
+    PermissionRequiredMixin,
+    ListView
+):
     model = Offer
     template_name = "offers/request_offers.html"
     context_object_name = "offers"
 
     required_role = "client"
+    permission_required = "offers.view_offer"
     permission_message = (
         "Само клиенти могат да разглеждат офертите по своите заявки."
     )
@@ -125,8 +136,9 @@ class RequestOffersView(RoleRequiredMixin, ListView):
         return context
 
 
-class AcceptOfferView(RoleRequiredMixin, View):
+class AcceptOfferView(RoleRequiredMixin, PermissionRequiredMixin, View):
     required_role = "client"
+    permission_required = "requests.change_jobrequest"
     permission_message = "Само клиенти могат да приемат оферти."
     http_method_names = ["post"]
 
@@ -195,12 +207,17 @@ class AcceptOfferView(RoleRequiredMixin, View):
         )
 
 
-class MasterOrdersView(RoleRequiredMixin, ListView):
+class MasterOrdersView(
+    RoleRequiredMixin,
+    PermissionRequiredMixin,
+    ListView
+):
     model = Offer
     template_name = "offers/master_orders.html"
     context_object_name = "offers"
 
     required_role = "master"
+    permission_required = "requests.view_jobrequest"
     permission_message = (
         "Тази страница е достъпна само за майстори."
     )
@@ -220,8 +237,11 @@ class MasterOrdersView(RoleRequiredMixin, ListView):
         ).order_by("-created_at")
 
 
-class CompleteOrderView(RoleRequiredMixin, View):
+class CompleteOrderView(RoleRequiredMixin,
+                        PermissionRequiredMixin,
+                        View):
     required_role = "master"
+    permission_required = "requests.change_jobrequest"
     permission_message = (
         "Само майстори могат да завършват поръчки."
     )
@@ -270,12 +290,17 @@ class CompleteOrderView(RoleRequiredMixin, View):
         return redirect("master_orders")
 
 
-class MasterOffersView(RoleRequiredMixin, ListView):
+class MasterOffersView(
+    RoleRequiredMixin,
+    PermissionRequiredMixin,
+    ListView
+):
     model = Offer
     template_name = "offers/master_offers.html"
     context_object_name = "offers"
 
     required_role = "master"
+    permission_required = "offers.view_offer"
     permission_message = "Само майстори могат да разглеждат своите оферти."
 
     def get_queryset(self):
@@ -339,8 +364,10 @@ class MasterOffersView(RoleRequiredMixin, ListView):
 
         return context
 
+    def test_func(self):
+        return self.request.user.role == "master"
 
-class UpdateOfferView(RoleRequiredMixin, UpdateView):
+class UpdateOfferView(RoleRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Offer
     form_class = OfferForm
     template_name = "offers/edit_offer.html"
@@ -348,6 +375,7 @@ class UpdateOfferView(RoleRequiredMixin, UpdateView):
     context_object_name = "offer"
 
     required_role = "master"
+    permission_required = "offers.change_offer"
     permission_message = "Само майстори могат да редактират оферти."
 
     def get_queryset(self):

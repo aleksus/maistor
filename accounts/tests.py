@@ -321,6 +321,7 @@ class SetupGroupsCommandTests(TestCase):
             ("requests", "view_jobrequest"),
             ("offers", "add_offer"),
             ("offers", "view_offer"),
+            ("offers", "change_offer"),
             ("services", "view_service"),
             ("services", "view_servicecategory"),
         }

@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -236,6 +237,7 @@ class OfferViewTestMixin:
             message="Ще извърша ремонта.",
             estimated_days=5,
         )
+        call_command("setup_groups")
 
 
 class MasterOffersViewTests(OfferViewTestMixin, TestCase):
@@ -283,6 +285,7 @@ class MasterOffersViewTests(OfferViewTestMixin, TestCase):
         self.assertNotContains(response, "Боядисване")
 
     def test_client_cannot_view_master_offers(self):
+
         self.client.force_login(self.client_user)
 
         response = self.client.get(
