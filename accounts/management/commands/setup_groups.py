@@ -14,6 +14,7 @@ class Command(BaseCommand):
                 ("requests", "add_jobrequest"),
                 ("requests", "view_jobrequest"),
                 ("requests", "change_jobrequest"),
+                ("requests", "delete_jobrequest"),
                 ("offers", "view_offer"),
                 ("services", "view_service"),
                 ("services", "view_servicecategory"),
