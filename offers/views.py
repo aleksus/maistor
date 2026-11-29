@@ -31,9 +31,8 @@ class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
 
 class CreateOfferView(
-    LoginRequiredMixin,
+    RoleRequiredMixin,
     PermissionRequiredMixin,
-    UserPassesTestMixin,
     CreateView
 ):
     model = Offer
