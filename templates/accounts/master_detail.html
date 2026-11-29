@@ -136,13 +136,13 @@
                     <small>
                         {{ offer.review.created_at|date:"d.m.Y" }}
                     </small>
-                    {% if user.is_authenticated and user == review.offer.job_request.client %}
+                    {% if user.is_authenticated and user == offer.job_request.client %}
                         <div class="mt-2">
-                            <a href="{% url 'edit_review' review.pk %}" class="btn btn-sm btn-warning" >
+                            <a href="{% url 'edit_review' offer.review.pk %}" class="btn btn-sm btn-warning">
                                 Редактирай
                             </a>
 
-                            <a href="{% url 'delete_review' review.pk %}" class="btn btn-sm btn-danger" >
+                            <a href="{% url 'delete_review' offer.review.pk %}" class="btn btn-sm btn-danger">
                                 Изтрий
                             </a>
                         </div>
