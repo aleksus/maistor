@@ -1,0 +1,125 @@
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+
+        <a class="navbar-brand" href="{% url 'home' %}">
+            Majstor.bg
+        </a>
+
+        <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Отвори менюто"
+        >
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}">
+                        Начало
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'master_list' %}">
+                        Майстори
+                    </a>
+                </li>
+
+                {% if user.is_authenticated %}
+
+                    {% if user.role == "client" %}
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'create_job' %}">
+                                Нова заявка
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'my_jobs' %}">
+                                Моите заявки
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'favorite_list' %}">
+                                Моите любими
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{% url 'client_profile_setup' %}">
+                                Моят профил
+                            </a>
+                        </li>
+                    {% elif user.role == "master" %}
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'master_orders' %}">
+                                Моите поръчки
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'master_offers' %}">
+                                Моите оферти
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'available_requests' %}">
+                                Свободни заявки
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'master_profile_setup' %}">
+                                Моят профил
+                            </a>
+                        </li>
+
+                    {% endif %}
+                {% endif %}
+
+            </ul>
+
+            <div class="d-flex align-items-center gap-3">
+
+                {% if user.is_authenticated %}
+
+                    <span class="text-muted">
+                        Здравей, {{ user.username }}!
+                    </span>
+
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            Изход
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}" class="btn btn-outline-success btn-sm">
+                        Вход
+                    </a>
+
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">
+                        Регистрация
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+</nav>
