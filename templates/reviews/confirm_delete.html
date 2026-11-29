@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Изтриване на отзив | Majstor.bg{% endblock %}
+
+{% block content %}
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+
+                <div class="card p-4">
+
+                    <h1 class="mb-3">Изтриване на отзив</h1>
+
+                    <div class="alert alert-warning">
+                        Сигурен ли си, че искаш да изтриеш този отзив?
+                        Това действие не може да бъде отменено.
+                    </div>
+
+                    <h5>
+                        {{ review.offer.job_request.title }}
+                    </h5>
+
+                    <p>
+                        <strong>Оценка:</strong>
+                        {{ review.rating }}/5
+                    </p>
+
+                    <p>
+                        {{ review.comment }}
+                    </p>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn btn-danger">
+                            Да, изтрий отзива
+                        </button>
+
+                        <a
+                                href="{% url 'master_detail' review.offer.master.pk %}"
+                                class="btn btn-outline-secondary"
+                        >
+                            Отказ
+                        </a>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

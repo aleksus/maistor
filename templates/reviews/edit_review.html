@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Редактиране на отзив | Majstor.bg{% endblock %}
+
+{% block content %}
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+
+                <h1 class="mb-4">Редактиране на отзив</h1>
+
+                <div class="card p-4">
+
+                    <h5 class="mb-3">
+                        {{ offer.job_request.title }}
+                    </h5>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        {{ form.as_p }}
+
+                        <button type="submit" class="btn btn-primary">
+                            Запази промените
+                        </button>
+
+                        <a
+                                href="{% url 'master_detail' offer.master.pk %}"
+                                class="btn btn-outline-secondary"
+                        >
+                            Отказ
+                        </a>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
