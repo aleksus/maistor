@@ -73,12 +73,14 @@ class CreateJobView(
 
 class MyJobsView(
     LoginRequiredMixin,
+    PermissionRequiredMixin,
     UserPassesTestMixin,
     ListView
 ):
     model = JobRequest
     template_name = "requests/my_jobs.html"
     context_object_name = "jobs"
+    permission_required = "requests.view_jobrequest"
 
     def test_func(self):
         return self.request.user.role == "client"

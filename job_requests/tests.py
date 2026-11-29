@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.core.management import call_command
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -181,6 +182,7 @@ class JobRequestDeleteViewTests(TestCase):
             "delete_job",
             kwargs={"pk": self.job.pk},
         )
+        call_command("setup_groups")
 
     def test_master_cannot_delete_job(self):
         master = get_user_model().objects.create_user(
@@ -337,6 +339,7 @@ class JobRequestUpdateViewTests(TestCase):
             "edit_job",
             kwargs={"pk": self.job.pk},
         )
+        call_command("setup_groups")
 
     def get_valid_data(self):
         return {
