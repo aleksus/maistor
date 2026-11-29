@@ -221,6 +221,7 @@ class RequestDetailView(
 
 class DeleteJobView(
     LoginRequiredMixin,
+    PermissionRequiredMixin,
     UserPassesTestMixin,
     DeleteView
 ):
@@ -228,6 +229,7 @@ class DeleteJobView(
     template_name = "requests/confirm_delete.html"
     success_url = reverse_lazy("my_jobs")
     context_object_name = "job"
+    permission_required = "requests.delete_jobrequest"
 
     def get_queryset(self):
         return JobRequest.objects.filter(
@@ -260,6 +262,7 @@ class DeleteJobView(
 
 class UpdateJobView(
     LoginRequiredMixin,
+    PermissionRequiredMixin,
     UserPassesTestMixin,
     UpdateView
 ):
@@ -268,6 +271,7 @@ class UpdateJobView(
     template_name = "requests/edit_job.html"
     success_url = reverse_lazy("my_jobs")
     context_object_name = "job"
+    permission_required = "requests.change_jobrequest"
 
     def get_queryset(self):
         return JobRequest.objects.filter(
