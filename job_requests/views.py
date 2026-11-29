@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
 from django.db.models import F
 from django.shortcuts import redirect
@@ -11,6 +10,11 @@ from django.views.generic import (
     DeleteView,
     UpdateView,
 )
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UserPassesTestMixin,
+)
 
 from offers.models import Offer
 from services.models import Service
@@ -20,6 +24,7 @@ from .models import JobRequest, RequestImage
 
 class CreateJobView(
     LoginRequiredMixin,
+    PermissionRequiredMixin,
     UserPassesTestMixin,
     CreateView
 ):
@@ -27,6 +32,7 @@ class CreateJobView(
     form_class = JobRequestForm
     template_name = "requests/create_job.html"
     success_url = reverse_lazy("my_jobs")
+    permission_required = "requests.add_jobrequest"
 
     def test_func(self):
         return self.request.user.role == "client"
