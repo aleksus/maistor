@@ -284,12 +284,60 @@ class MasterOffersView(RoleRequiredMixin, ListView):
             user=self.request.user
         )
 
-        return Offer.objects.filter(
+        offers = Offer.objects.filter(
             master=master
         ).select_related(
             "job_request",
             "job_request__client"
-        ).order_by("-created_at")
+        )
+
+        search = self.request.GET.get("search", "").strip()
+        status = self.request.GET.get("status", "").strip()
+        sort = self.request.GET.get("sort", "newest").strip()
+
+        if search:
+            offers = offers.filter(
+                job_request__title__icontains=search
+            )
+
+        valid_statuses = [
+            choice[0] for choice in Offer.Status.choices
+        ]
+
+        if status in valid_statuses:
+            offers = offers.filter(status=status)
+
+        sort_options = {
+            "newest": ("-created_at",),
+            "oldest": ("created_at",),
+            "price_low": ("price",),
+            "price_high": ("-price",),
+        }
+
+        ordering = sort_options.get(
+            sort,
+            sort_options["newest"]
+        )
+
+        return offers.order_by(*ordering)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context.update({
+            "selected_search": self.request.GET.get(
+                "search", ""
+            ).strip(),
+            "selected_status": self.request.GET.get(
+                "status", ""
+            ).strip(),
+            "selected_sort": self.request.GET.get(
+                "sort", "newest"
+            ).strip(),
+            "status_choices": Offer.Status.choices,
+        })
+
+        return context
 
 
 class UpdateOfferView(RoleRequiredMixin, UpdateView):

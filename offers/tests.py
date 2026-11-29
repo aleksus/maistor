@@ -1,7 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
-
+from datetime import timedelta
+from django.utils import timezone
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
 from .forms import OfferForm
@@ -352,3 +353,169 @@ class UpdateOfferViewTests(OfferViewTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertIn("next=", response.url)
+
+
+class MasterOffersFilterTests(OfferViewTestMixin, TestCase):
+
+    def create_offer(self, title, price, status=Offer.Status.PENDING):
+        job = JobRequest.objects.create(
+            client=self.client_user,
+            title=title,
+            description="Описание на заявката.",
+            city="Бургас",
+            address="ул. Александровска 10",
+        )
+
+        return Offer.objects.create(
+            job_request=job,
+            master=self.master_profile,
+            price=price,
+            message="Предложение за изпълнение.",
+            estimated_days=5,
+            status=status,
+        )
+
+    def get_offers(self, params=None):
+        self.client.force_login(self.master_user)
+
+        response = self.client.get(
+            reverse("master_offers"),
+            params or {},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        return list(response.context["offers"])
+
+    def test_search_filters_by_job_title(self):
+        self.create_offer("Ремонт на покрив", "800.00")
+
+        offers = self.get_offers({"search": "покрив"})
+
+        self.assertEqual(len(offers), 1)
+        self.assertEqual(
+            offers[0].job_request.title,
+            "Ремонт на покрив",
+        )
+
+    def test_status_filter_shows_only_selected_status(self):
+        self.create_offer(
+            "Боядисване на стая",
+            "300.00",
+            Offer.Status.ACCEPTED,
+        )
+        self.create_offer(
+            "Монтаж на врата",
+            "200.00",
+            Offer.Status.REJECTED,
+        )
+
+        offers = self.get_offers({
+            "status": Offer.Status.ACCEPTED,
+        })
+
+        self.assertEqual(len(offers), 1)
+        self.assertEqual(
+            offers[0].status,
+            Offer.Status.ACCEPTED,
+        )
+
+    def test_search_and_status_filters_work_together(self):
+        self.create_offer(
+            "Ремонт на покрив",
+            "800.00",
+            Offer.Status.ACCEPTED,
+        )
+        self.create_offer(
+            "Ремонт на покрив",
+            "700.00",
+            Offer.Status.REJECTED,
+        )
+
+        offers = self.get_offers({
+            "search": "покрив",
+            "status": Offer.Status.ACCEPTED,
+        })
+
+        self.assertEqual(len(offers), 1)
+        self.assertEqual(
+            offers[0].status,
+            Offer.Status.ACCEPTED,
+        )
+
+    def test_sort_by_price_ascending(self):
+        expensive = self.create_offer(
+            "Скъп ремонт",
+            "900.00",
+        )
+        cheap = self.create_offer(
+            "Евтин ремонт",
+            "200.00",
+        )
+
+        offers = self.get_offers({"sort": "price_low"})
+
+        self.assertEqual(offers[0].pk, cheap.pk)
+        self.assertEqual(offers[-1].pk, expensive.pk)
+
+    def test_sort_by_price_descending(self):
+        expensive = self.create_offer(
+            "Скъп ремонт",
+            "900.00",
+        )
+        cheap = self.create_offer(
+            "Евтин ремонт",
+            "200.00",
+        )
+
+        offers = self.get_offers({"sort": "price_high"})
+
+        self.assertEqual(offers[0].pk, expensive.pk)
+        self.assertEqual(offers[-1].pk, cheap.pk)
+
+    def test_sort_by_newest_first(self):
+        older = self.create_offer(
+            "По-стара оферта",
+            "400.00",
+        )
+        newer = self.create_offer(
+            "По-нова оферта",
+            "600.00",
+        )
+
+        old_date = timezone.now() - timedelta(days=2)
+        new_date = timezone.now()
+
+        Offer.objects.filter(pk=older.pk).update(
+            created_at=old_date,
+        )
+        Offer.objects.filter(pk=newer.pk).update(
+            created_at=new_date,
+        )
+
+        offers = self.get_offers({"sort": "newest"})
+
+        self.assertEqual(offers[0].pk, newer.pk)
+
+    def test_sort_by_oldest_first(self):
+        older = self.create_offer(
+            "По-стара оферта",
+            "400.00",
+        )
+        newer = self.create_offer(
+            "По-нова оферта",
+            "600.00",
+        )
+
+        old_date = timezone.now() - timedelta(days=2)
+        new_date = timezone.now()
+
+        Offer.objects.filter(pk=older.pk).update(
+            created_at=old_date,
+        )
+        Offer.objects.filter(pk=newer.pk).update(
+            created_at=new_date,
+        )
+
+        offers = self.get_offers({"sort": "oldest"})
+
+        self.assertEqual(offers[0].pk, older.pk)

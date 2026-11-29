@@ -6,6 +6,59 @@
 
     <h1 class="mb-4">Моите оферти</h1>
 
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label for="search" class="form-label">Търсене по заявка</label>
+            <input
+                    type="text"
+                    name="search"
+                    id="search"
+                    class="form-control"
+                    placeholder="Въведи заглавие..."
+                    value="{{ selected_search }}"
+            >
+        </div>
+
+        <div class="col-md-3">
+            <label for="status" class="form-label">Статус</label>
+            <select name="status" id="status" class="form-select">
+                <option value="">Всички статуси</option>
+                {% for value, label in status_choices %}
+                    <option
+                            value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="sort" class="form-label">Подреждане</label>
+            <select name="sort" id="sort" class="form-select">
+                <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>
+                    Най-нови първо
+                </option>
+                <option value="oldest" {% if selected_sort == "oldest" %}selected{% endif %}>
+                    Най-стари първо
+                </option>
+                <option value="price_low" {% if selected_sort == "price_low" %}selected{% endif %}>
+                    Цена: възходящо
+                </option>
+                <option value="price_high" {% if selected_sort == "price_high" %}selected{% endif %}>
+                    Цена: низходящо
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                Филтрирай
+            </button>
+        </div>
+    </form>
+
     {% if offers %}
         <div class="row g-4">
 
