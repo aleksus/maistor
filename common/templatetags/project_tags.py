@@ -48,3 +48,8 @@ def budget_range(minimum, maximum):
         f"От {format_euro(minimum)} "
         f"до {format_euro(maximum)}"
     )
+
+@register.inclusion_tag("partials/messages.html")
+def show_messages(messages):
+    """Показва системните съобщения чрез отделен шаблон."""
+    return {"messages": messages}

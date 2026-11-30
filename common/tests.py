@@ -1,7 +1,7 @@
 from decimal import Decimal
 
-from django.test import SimpleTestCase
 from django.template import Context, Template
+from django.test import SimpleTestCase
 
 
 class EuroFilterTests(SimpleTestCase):
@@ -67,3 +67,43 @@ class BudgetRangeTagTests(SimpleTestCase):
         result = self.render_budget(None, None)
 
         self.assertEqual(result, "Не е посочен")
+
+
+class ShowMessagesTagTests(SimpleTestCase):
+    def render_messages(self, messages):
+        template = Template(
+            '{% load project_tags %}'
+            '{% show_messages messages %}'
+        )
+        return template.render(Context({"messages": messages}))
+
+    def test_renders_success_message(self):
+        result = self.render_messages([
+            {"tags": "success", "message": "Успешно записване"}
+        ])
+
+        self.assertIn("alert-success", result)
+        self.assertIn("Успешно записване", result)
+
+    def test_renders_error_message(self):
+        result = self.render_messages([
+            {"tags": "error", "message": "Възникна грешка"}
+        ])
+
+        self.assertIn("alert-danger", result)
+        self.assertIn("Възникна грешка", result)
+
+    def test_renders_multiple_messages(self):
+        result = self.render_messages([
+            {"tags": "success", "message": "Успех"},
+            {"tags": "warning", "message": "Внимание"},
+        ])
+
+        self.assertIn("Успех", result)
+        self.assertIn("Внимание", result)
+
+    def test_renders_nothing_when_no_messages(self):
+        result = self.render_messages([])
+
+        self.assertNotIn("alert-success", result)
+        self.assertNotIn("alert-danger", result)

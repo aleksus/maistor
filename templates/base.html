@@ -1,4 +1,4 @@
-
+{% load project_tags %}
 <!DOCTYPE html>
 <html lang="bg">
 <head>
@@ -100,7 +100,7 @@
 
 <main class="container">
 
-    {% include "partials/messages.html" %}
+    {% show_messages messages %}
 
     <div class="page-container">
         {% block content %}
