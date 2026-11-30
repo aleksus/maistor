@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% load project_tags %}
+
 {% block content %}
 
     <h1>Свободни заявки за ремонт</h1>
@@ -85,18 +87,7 @@
 
             <p>
                 <strong>Бюджет:</strong>
-
-                {% if job.budget_min %}
-                    От {{ job.budget_min }} €
-                {% endif %}
-
-                {% if job.budget_max %}
-                    до {{ job.budget_max }} €
-                {% endif %}
-
-                {% if not job.budget_min and not job.budget_max %}
-                    Не е посочен
-                {% endif %}
+                {% budget_range job.budget_min job.budget_max %}
             </p>
 
             <div class="services">

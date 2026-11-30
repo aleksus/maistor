@@ -45,6 +45,7 @@ ALLOWED_HOSTS = [
 # Application definition
 
 PROJECT_APPS = [
+    "common",
     "accounts",
     "offers",
     "job_requests.apps.RequestsConfig",

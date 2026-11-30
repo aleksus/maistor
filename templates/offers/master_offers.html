@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% load project_tags %}
+
 {% block title %}Моите оферти | Majstor.bg{% endblock %}
 
 {% block content %}
@@ -80,7 +82,7 @@
 
                         <p>
                             <strong>Предложена цена:</strong>
-                            {{ offer.price }} €
+                            {{ offer.price|euro }}
                         </p>
 
                         <p>
