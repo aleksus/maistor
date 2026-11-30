@@ -2,6 +2,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from . import views
+from .forms import UserLoginForm
 
 urlpatterns = [
     path("register/",
@@ -11,7 +12,8 @@ urlpatterns = [
     path(
         "login/",
         LoginView.as_view(
-            template_name="accounts/login.html"
+            template_name="accounts/login.html",
+            authentication_form=UserLoginForm,
         ),
         name="login"
     ),

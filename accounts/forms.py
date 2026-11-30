@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.forms import UserCreationForm
 
 from .models import User, MasterProfile, ClientProfile
@@ -201,3 +202,36 @@ class ClientProfileForm(forms.ModelForm):
         self.fields["address"].widget.attrs.update({
             "placeholder": "Например: бул. България 10",
         })
+
+
+class UserLoginForm(AuthenticationForm):
+    username = forms.CharField(
+        label="Потребителско име",
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "Въведи потребителско име",
+            "autofocus": True,
+        }),
+        error_messages={
+            "required": "Моля, въведи потребителско име.",
+        },
+    )
+
+    password = forms.CharField(
+        label="Парола",
+        strip=False,
+        widget=forms.PasswordInput(attrs={
+            "class": "form-control",
+            "placeholder": "Въведи парола",
+        }),
+        error_messages={
+            "required": "Моля, въведи парола.",
+        },
+    )
+
+    error_messages = {
+        "invalid_login": (
+            "Невалидно потребителско име или парола."
+        ),
+        "inactive": "Този профил е неактивен.",
+    }

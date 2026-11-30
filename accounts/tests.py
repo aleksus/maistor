@@ -8,6 +8,7 @@ from .forms import (
     MasterProfileForm,
     UserRegisterForm,
     ClientProfileForm,
+    UserLoginForm,
 )
 from .models import ClientProfile
 from .models import MasterProfile
@@ -406,4 +407,119 @@ class RegisterGroupAssignmentTests(TestCase):
         )
         self.assertTrue(
             MasterProfile.objects.filter(user=user).exists()
+        )
+
+
+class UserLoginFormTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="login_test",
+            email="login@example.com",
+            password="StrongPassword123!",
+            role=User.Role.CLIENT,
+        )
+
+    def test_login_form_has_custom_labels_and_placeholders(self):
+        form = UserLoginForm()
+
+        self.assertEqual(
+            form.fields["username"].label,
+            "Потребителско име",
+        )
+        self.assertEqual(
+            form.fields["password"].label,
+            "Парола",
+        )
+        self.assertEqual(
+            form.fields["username"].widget.attrs["placeholder"],
+            "Въведи потребителско име",
+        )
+        self.assertEqual(
+            form.fields["password"].widget.attrs["placeholder"],
+            "Въведи парола",
+        )
+
+    def test_valid_credentials_are_accepted(self):
+        form = UserLoginForm(
+            request=None,
+            data={
+                "username": "login_test",
+                "password": "StrongPassword123!",
+            },
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_invalid_password_is_rejected(self):
+        form = UserLoginForm(
+            request=None,
+            data={
+                "username": "login_test",
+                "password": "WrongPassword123!",
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn(
+            "Невалидно потребителско име или парола.",
+            form.non_field_errors(),
+        )
+
+    def test_missing_credentials_are_rejected(self):
+        form = UserLoginForm(
+            request=None,
+            data={
+                "username": "",
+                "password": "",
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("username", form.errors)
+        self.assertIn("password", form.errors)
+
+
+class UserLoginViewTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="login_view_test",
+            email="loginview@example.com",
+            password="StrongPassword123!",
+            role=User.Role.CLIENT,
+        )
+        self.url = reverse("login")
+
+    def test_login_page_uses_custom_form(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(
+            response.context["form"],
+            UserLoginForm,
+        )
+
+    def test_user_can_login_with_valid_credentials(self):
+        response = self.client.post(
+            self.url,
+            {
+                "username": "login_view_test",
+                "password": "StrongPassword123!",
+            },
+        )
+
+        self.assertRedirects(response, reverse("home"))
+
+    def test_invalid_credentials_show_custom_error(self):
+        response = self.client.post(
+            self.url,
+            {
+                "username": "login_view_test",
+                "password": "WrongPassword123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            "Невалидно потребителско име или парола.",
         )
