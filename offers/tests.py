@@ -564,3 +564,237 @@ class MasterOffersFilterTests(OfferViewTestMixin, TestCase):
         offers = self.get_offers({"sort": "oldest"})
 
         self.assertEqual(offers[0].pk, older.pk)
+
+
+class OfferPermissionViewTests(OfferViewTestMixin, TestCase):
+
+    def test_master_can_open_create_offer_form(self):
+        self.client.force_login(self.master_user)
+
+        response = self.client.get(
+            reverse(
+                "create_offer",
+                kwargs={"request_id": self.job.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "offers/create_offer.html",
+        )
+
+    def test_client_cannot_open_create_offer_form(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(
+            reverse(
+                "create_offer",
+                kwargs={"request_id": self.job.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("home"))
+
+    def test_anonymous_user_cannot_open_create_offer_form(self):
+        response = self.client.get(
+            reverse(
+                "create_offer",
+                kwargs={"request_id": self.job.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
+
+    def test_client_can_view_offers_for_own_request(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(
+            reverse(
+                "request_offers",
+                kwargs={"request_id": self.job.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "offers/request_offers.html",
+        )
+
+    def test_master_cannot_view_request_offers(self):
+        self.client.force_login(self.master_user)
+
+        response = self.client.get(
+            reverse(
+                "request_offers",
+                kwargs={"request_id": self.job.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("home"))
+
+    def test_anonymous_user_cannot_view_request_offers(self):
+        response = self.client.get(
+            reverse(
+                "request_offers",
+                kwargs={"request_id": self.job.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
+
+    def test_client_can_accept_pending_offer(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.post(
+            reverse(
+                "accept_offer",
+                kwargs={"offer_id": self.offer.pk},
+            )
+        )
+
+        self.assertRedirects(
+            response,
+            reverse(
+                "request_offers",
+                kwargs={"request_id": self.job.pk},
+            ),
+        )
+
+        self.offer.refresh_from_db()
+        self.job.refresh_from_db()
+
+        self.assertEqual(
+            self.offer.status,
+            Offer.Status.ACCEPTED,
+        )
+        self.assertEqual(
+            self.job.status,
+            JobRequest.Status.IN_PROGRESS,
+        )
+
+    def test_master_cannot_accept_offer(self):
+        self.client.force_login(self.master_user)
+
+        response = self.client.post(
+            reverse(
+                "accept_offer",
+                kwargs={"offer_id": self.offer.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("home"))
+
+        self.offer.refresh_from_db()
+        self.assertEqual(
+            self.offer.status,
+            Offer.Status.PENDING,
+        )
+
+    def test_anonymous_user_cannot_accept_offer(self):
+        response = self.client.post(
+            reverse(
+                "accept_offer",
+                kwargs={"offer_id": self.offer.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
+
+    def test_master_can_view_own_orders(self):
+        self.offer.status = Offer.Status.ACCEPTED
+        self.offer.save()
+
+        self.client.force_login(self.master_user)
+
+        response = self.client.get(
+            reverse("master_orders")
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "offers/master_orders.html",
+        )
+
+    def test_client_cannot_view_master_orders(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(
+            reverse("master_orders")
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("home"))
+
+    def test_anonymous_user_cannot_view_master_orders(self):
+        response = self.client.get(
+            reverse("master_orders")
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
+
+    def test_master_can_complete_own_order(self):
+        self.offer.status = Offer.Status.ACCEPTED
+        self.offer.save()
+
+        self.job.status = JobRequest.Status.IN_PROGRESS
+        self.job.save()
+
+        self.client.force_login(self.master_user)
+
+        response = self.client.post(
+            reverse(
+                "complete_order",
+                kwargs={"request_id": self.job.pk},
+            )
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("master_orders"),
+        )
+
+        self.job.refresh_from_db()
+        self.assertEqual(
+            self.job.status,
+            JobRequest.Status.COMPLETED,
+        )
+
+    def test_client_cannot_complete_order(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.post(
+            reverse(
+                "complete_order",
+                kwargs={"request_id": self.job.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("home"))
+
+        self.job.refresh_from_db()
+        self.assertEqual(
+            self.job.status,
+            JobRequest.Status.OPEN,
+        )
+
+    def test_anonymous_user_cannot_complete_order(self):
+        response = self.client.post(
+            reverse(
+                "complete_order",
+                kwargs={"request_id": self.job.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
