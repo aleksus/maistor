@@ -17,8 +17,8 @@ from .models import Review
 
 class ClientReviewAccessMixin(
     LoginRequiredMixin,
-    PermissionRequiredMixin,
     UserPassesTestMixin,
+    PermissionRequiredMixin,
 ):
 
     def test_func(self):
