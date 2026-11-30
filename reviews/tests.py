@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.core.management import call_command
 
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
@@ -169,6 +170,7 @@ class ReviewViewTestMixin:
             rating=4,
             comment="Много добра работа.",
         )
+        call_command("setup_groups")
 
     def get_valid_data(self):
         return {

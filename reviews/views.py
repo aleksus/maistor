@@ -1,6 +1,10 @@
 
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UserPassesTestMixin,
+)
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.views.generic import CreateView, UpdateView, DeleteView
@@ -11,7 +15,11 @@ from .forms import ReviewForm
 from .models import Review
 
 
-class ClientReviewAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
+class ClientReviewAccessMixin(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UserPassesTestMixin,
+):
 
     def test_func(self):
         return self.request.user.role == "client"
@@ -31,6 +39,7 @@ class CreateReviewView(ClientReviewAccessMixin, CreateView):
     model = Review
     form_class = ReviewForm
     template_name = "reviews/create_review.html"
+    permission_required = "reviews.add_review"
 
     def get_offer(self):
         if not hasattr(self, "_offer"):
@@ -100,6 +109,7 @@ class UpdateReviewView(ClientReviewAccessMixin, UpdateView):
     form_class = ReviewForm
     template_name = "reviews/edit_review.html"
     context_object_name = "review"
+    permission_required = "reviews.change_review"
 
     def get_queryset(self):
         return Review.objects.filter(
@@ -132,6 +142,7 @@ class DeleteReviewView(ClientReviewAccessMixin, DeleteView):
     model = Review
     template_name = "reviews/confirm_delete.html"
     context_object_name = "review"
+    permission_required = "reviews.delete_review"
 
     def get_queryset(self):
         return Review.objects.filter(

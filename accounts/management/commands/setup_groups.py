@@ -18,9 +18,13 @@ class Command(BaseCommand):
                 ("offers", "view_offer"),
                 ("services", "view_service"),
                 ("services", "view_servicecategory"),
+                ("reviews", "add_review"),
+                ("reviews", "change_review"),
+                ("reviews", "delete_review"),
             ],
             "Майстори": [
                 ("requests", "view_jobrequest"),
+                ("requests", "change_jobrequest"),
                 ("offers", "add_offer"),
                 ("offers", "view_offer"),
                 ("offers", "change_offer"),
