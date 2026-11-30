@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
-from django.core.management import call_command
 
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
@@ -177,6 +177,99 @@ class ReviewViewTestMixin:
             "rating": "4",
             "comment": "Актуализиран отзив за извършената работа.",
         }
+
+
+class CreateReviewViewTests(ReviewViewTestMixin, TestCase):
+
+    def setUp(self):
+        super().setUp()
+
+        self.second_job = JobRequest.objects.create(
+            client=self.client_user,
+            title="Ремонт на покрив",
+            description="Ремонт на покрив на къща.",
+            city="Бургас",
+            address="ул. Примерна 5",
+            status=JobRequest.Status.COMPLETED,
+        )
+
+        self.second_offer = Offer.objects.create(
+            job_request=self.second_job,
+            master=self.master_profile,
+            price="900.00",
+            message="Ще ремонтирам покрива.",
+            estimated_days=8,
+            status=Offer.Status.ACCEPTED,
+        )
+
+        self.url = reverse(
+            "create_review",
+            kwargs={"offer_id": self.second_offer.pk},
+        )
+
+    def test_client_can_open_create_review_form(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "reviews/create_review.html",
+        )
+
+    def test_client_can_create_review(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.post(
+            self.url,
+            data=self.get_valid_data(),
+        )
+
+        self.assertRedirects(
+            response,
+            reverse(
+                "master_detail",
+                kwargs={"pk": self.master_profile.pk},
+            ),
+        )
+
+        review = Review.objects.get(offer=self.second_offer)
+        self.assertEqual(review.rating, 4)
+        self.assertEqual(
+            review.comment,
+            "Актуализиран отзив за извършената работа.",
+        )
+
+    def test_master_cannot_create_review(self):
+        self.client.force_login(self.master_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("home"))
+
+        self.assertFalse(
+            Review.objects.filter(offer=self.second_offer).exists()
+        )
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
+
+    def test_client_cannot_review_another_clients_offer(self):
+        self.client.force_login(self.client_user)
+
+        url = reverse(
+            "create_review",
+            kwargs={"offer_id": self.other_offer.pk},
+        )
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 404)
 
 
 class UpdateReviewViewTests(ReviewViewTestMixin, TestCase):
