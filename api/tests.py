@@ -47,7 +47,6 @@ class JobRequestAPITests(APITestCase):
 
         self.url = reverse("api:request-list-create")
 
-
     def test_anonymous_user_can_list_categories(self):
         response = self.client.get(
             reverse("api:category-list")
@@ -77,7 +76,6 @@ class JobRequestAPITests(APITestCase):
             response.data[0]["name"],
             self.service.name
         )
-
 
     def test_client_can_create_job_request(self):
         self.client.force_authenticate(user=self.client_user)
@@ -187,6 +185,26 @@ class JobRequestAPITests(APITestCase):
             response.status_code,
             status.HTTP_400_BAD_REQUEST
         )
+
+    def test_master_cannot_create_job_request(self):
+        self.client.force_authenticate(user=self.master)
+
+        response = self.client.post(
+            self.url,
+            {
+                "title": "Ремонт",
+                "description": "Описание",
+                "city": "София",
+                "services": [self.service.id],
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN
+        )
+        self.assertEqual(JobRequest.objects.count(), 0)
 
 
 class OfferSerializerTests(APITestCase):
@@ -447,3 +465,34 @@ class OfferSerializerTests(APITestCase):
         )
 
         self.assertEqual(Offer.objects.count(), 0)
+
+    def test_client_cannot_create_offer_through_api(self):
+        self.client.force_authenticate(user=self.client_user)
+
+        response = self.client.post(
+            self.url,
+            {
+                "job_request": self.job_request.id,
+                "price": "850.00",
+                "message": "Оферта",
+                "estimated_days": 5,
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN
+        )
+        self.assertEqual(Offer.objects.count(), 0)
+
+    def test_unauthenticated_user_cannot_access_offers_api(self):
+        response = self.client.get(self.url)
+
+        self.assertIn(
+            response.status_code,
+            [
+                status.HTTP_401_UNAUTHORIZED,
+                status.HTTP_403_FORBIDDEN,
+            ]
+        )
