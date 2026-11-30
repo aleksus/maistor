@@ -285,7 +285,6 @@ class MasterOffersViewTests(OfferViewTestMixin, TestCase):
         self.assertNotContains(response, "Боядисване")
 
     def test_client_cannot_view_master_offers(self):
-
         self.client.force_login(self.client_user)
 
         response = self.client.get(
@@ -795,6 +794,92 @@ class OfferPermissionViewTests(OfferViewTestMixin, TestCase):
                 kwargs={"request_id": self.job.pk},
             )
         )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("next=", response.url)
+
+
+class DeleteOfferViewTests(OfferViewTestMixin, TestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.url = reverse(
+            "delete_offer",
+            kwargs={"pk": self.offer.pk},
+        )
+
+    def test_master_can_open_delete_confirmation(self):
+        self.client.force_login(self.master_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "offers/confirm_delete.html",
+        )
+        self.assertContains(response, self.job.title)
+
+    def test_master_can_delete_own_pending_offer(self):
+        self.client.force_login(self.master_user)
+
+        response = self.client.post(self.url)
+
+        self.assertRedirects(
+            response,
+            reverse("master_offers"),
+        )
+        self.assertFalse(
+            Offer.objects.filter(pk=self.offer.pk).exists()
+        )
+
+    def test_master_cannot_delete_another_masters_offer(self):
+        self.client.force_login(self.other_master_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(
+            Offer.objects.filter(pk=self.offer.pk).exists()
+        )
+
+    def test_master_cannot_delete_accepted_offer(self):
+        self.offer.status = Offer.Status.ACCEPTED
+        self.offer.save()
+
+        self.client.force_login(self.master_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(
+            Offer.objects.filter(pk=self.offer.pk).exists()
+        )
+
+    def test_master_cannot_delete_rejected_offer(self):
+        self.offer.status = Offer.Status.REJECTED
+        self.offer.save()
+
+        self.client.force_login(self.master_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_client_cannot_delete_offer(self):
+        self.client.force_login(self.client_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("home"))
+
+        self.assertTrue(
+            Offer.objects.filter(pk=self.offer.pk).exists()
+        )
+
+    def test_anonymous_user_cannot_delete_offer(self):
+        response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 302)
         self.assertIn("next=", response.url)

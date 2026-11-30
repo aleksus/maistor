@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h2>Потвърждение за изтриване</h2>
+
+        <p>
+            Сигурен ли си, че искаш да изтриеш офертата си
+            за заявката <strong>{{ job.title }}</strong>?
+        </p>
+
+        <p>
+            Предложена цена:
+            <strong>{{ offer.price }} €</strong>
+        </p>
+
+        <p class="text-danger">
+            Това действие не може да бъде отменено.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-danger">
+                Да, изтрий офертата
+            </button>
+
+            <a href="{% url 'master_offers' %}" class="btn btn-secondary">
+                Отказ
+            </a>
+        </form>
+    </div>
+{% endblock %}

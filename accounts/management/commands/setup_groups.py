@@ -28,6 +28,7 @@ class Command(BaseCommand):
                 ("offers", "add_offer"),
                 ("offers", "view_offer"),
                 ("offers", "change_offer"),
+                ("offers", "delete_offer"),
                 ("services", "view_service"),
                 ("services", "view_servicecategory"),
             ],

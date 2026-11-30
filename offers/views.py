@@ -4,7 +4,12 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, ListView, UpdateView
+from django.views.generic import (
+    CreateView,
+    ListView,
+    UpdateView,
+    DeleteView,
+)
 
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
@@ -392,5 +397,38 @@ class UpdateOfferView(RoleRequiredMixin, PermissionRequiredMixin, UpdateView):
         messages.success(
             self.request,
             "Офертата беше редактирана успешно."
+        )
+        return super().form_valid(form)
+
+
+class DeleteOfferView(
+    RoleRequiredMixin,
+    PermissionRequiredMixin,
+    DeleteView
+):
+    model = Offer
+    template_name = "offers/confirm_delete.html"
+    success_url = reverse_lazy("master_offers")
+    context_object_name = "offer"
+
+    required_role = "master"
+    permission_required = "offers.delete_offer"
+    permission_message = "Нямате право да изтривате тази оферта."
+
+    def get_queryset(self):
+        return Offer.objects.filter(
+            master__user=self.request.user,
+            status=Offer.Status.PENDING,
+        ).select_related("job_request")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["job"] = self.object.job_request
+        return context
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Офертата беше изтрита успешно."
         )
         return super().form_valid(form)

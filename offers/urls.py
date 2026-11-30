@@ -19,6 +19,11 @@ urlpatterns = [
         name="edit_offer"
     ),
     path(
+        "delete/<int:pk>/",
+        views.DeleteOfferView.as_view(),
+        name="delete_offer"
+    ),
+    path(
         "request/<int:request_id>/",
         views.RequestOffersView.as_view(),
         name="request_offers"
