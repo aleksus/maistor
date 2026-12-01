@@ -3,128 +3,13 @@
 
 {% block title %}Majstor.bg – Намери майстор{% endblock %}
 
-{% block extra_css %}
-    .hero {
-        background: linear-gradient(135deg, #176b55, #10513f);
-        color: white;
-        padding: clamp(2rem, 6vw, 4.5rem) 1.5rem;
-        border-radius: 16px;
-        text-align: center;
-        margin-bottom: 3rem;
-    }
-
-    .hero h1 {
-        font-size: clamp(1.8rem, 5vw, 3rem);
-        font-weight: 700;
-        margin-bottom: 1rem;
-    }
-
-    .hero > p {
-        max-width: 650px;
-        margin: 0 auto 1.8rem;
-        font-size: 1.1rem;
-    }
-
-    .search-box {
-        display: flex;
-        gap: 0.6rem;
-        max-width: 600px;
-        margin: 0 auto;
-    }
-
-    .search-box input {
-        flex: 1;
-        min-width: 0;
-        padding: 0.8rem 1rem;
-        border: 0;
-        border-radius: 8px;
-    }
-
-    .search-box button {
-        padding: 0.8rem 1.4rem;
-        border: 0;
-        border-radius: 8px;
-        background: #fff;
-        color: #176b55;
-        font-weight: 700;
-    }
-
-    .categories {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-        gap: 1.25rem;
-        margin-top: 1.5rem;
-    }
-
-    .category {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        background: white;
-        padding: 1.5rem;
-        border-radius: 12px;
-        box-shadow: 0 3px 14px rgba(0, 0, 0, 0.05);
-    }
-
-    .category h3 {
-        color: var(--primary);
-        font-size: 1.2rem;
-    }
-
-    .category p {
-        flex: 1;
-    }
-
-    .category .button,
-    .cta .button {
-        display: inline-block;
-        padding: 0.65rem 1.1rem;
-        border-radius: 8px;
-        background: var(--primary);
-        color: white;
-        text-decoration: none;
-        font-weight: 600;
-    }
-
-    .category .button:hover,
-    .cta .button:hover {
-        background: var(--primary-dark);
-    }
-
-    .cta {
-        margin-top: 3rem;
-        padding: 2rem;
-        border-radius: 12px;
-        background: #e7f1ed;
-        text-align: center;
-    }
-
-    .cta p {
-        margin-bottom: 1.25rem;
-    }
-
-    @media (max-width: 576px) {
-        .search-box {
-            flex-direction: column;
-        }
-
-        .search-box button {
-            width: 100%;
-        }
-
-        .cta {
-            padding: 1.5rem 1rem;
-        }
-    }
-{% endblock %}
-
 {% block content %}
     <section class="hero">
+        <p class="eyebrow">Majstor.bg · майстори и услуги за дома</p>
         <h1>Намери правилния майстор за своя дом</h1>
 
         <p>
-            Свързваме клиенти с проверени специалисти
-            за ремонтни и строителни услуги.
+            Свързваме клиенти с опитни специалисти за ремонтни и строителни услуги.
         </p>
 
         <form method="GET" action="{% url 'master_list' %}" class="search-box">
@@ -135,14 +20,21 @@
                 aria-label="Търсене на майстор"
             >
 
-            <button type="submit">Търси</button>
+            <button type="submit">Намери майстор</button>
         </form>
+
+        <div class="hero-actions">
+            <a href="{% url 'create_job' %}" class="button button-light">Публикувай заявка</a>
+            <a href="{% url 'register' %}" class="button button-ghost">Регистрирай се като майстор</a>
+        </div>
     </section>
 
-    <section class="section">
-        <h2>Популярни категории услуги</h2>
-
-        <p>Избери каква услуга ти е необходима.</p>
+    <section class="section home-section">
+        <div class="section-heading">
+            <p class="eyebrow">Намери точния специалист</p>
+            <h2>Популярни категории услуги</h2>
+            <p>Избери каква услуга ти е необходима.</p>
+        </div>
 
         <div class="categories">
             {% for category in categories %}
@@ -165,12 +57,34 @@
     </section>
 
     <section class="cta">
+        <p class="eyebrow">По-лесно е с Majstor.bg</p>
+        <h2>Домът ти заслужава добра работа</h2>
+        <div class="benefits">
+            <article class="benefit">
+                <span class="benefit-number">01</span>
+                <h3>Опиши проекта</h3>
+                <p>Сподели каква работа ти е необходима и в кой град.</p>
+            </article>
+            <article class="benefit">
+                <span class="benefit-number">02</span>
+                <h3>Сравни специалисти</h3>
+                <p>Разгледай услуги, опит, оценки и получени оферти.</p>
+            </article>
+            <article class="benefit">
+                <span class="benefit-number">03</span>
+                <h3>Избери спокойно</h3>
+                <p>Свържи се с подходящия майстор за своята задача.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="cta cta-master">
         <h2>Търсиш работа като майстор?</h2>
 
         <p>Създай профил и достигни до нови клиенти.</p>
 
         <a href="{% url 'register' %}" class="button">
-            Регистрирай се
+            Създай профил
         </a>
     </section>
 {% endblock %}

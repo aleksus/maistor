@@ -1,122 +1,136 @@
-{% extends "base.html" %}
 
+{% extends "base.html" %}
 {% load project_tags %}
 
-{% block content %}
+{% block title %}Свободни заявки за ремонт – Majstor.bg{% endblock %}
 
+{% block content %}
     <h1>Свободни заявки за ремонт</h1>
 
     <p>Разгледай проектите и избери за кои можеш да изпратиш оферта.</p>
 
-    <form method="GET" class="filters">
-
-        <input
-                type="text"
-                name="search"
-                placeholder="Търси по заглавие"
-                value="{{ selected_search }}"
-        >
-
-        <input
-                type="text"
-                name="city"
-                placeholder="Град"
-                value="{{ selected_city }}"
-        >
-
-        <select name="service">
-            <option value="">Всички услуги</option>
-
-            {% for service in services %}
-                <option
-                        value="{{ service.id }}"
-                        {% if selected_service == service.id|stringformat:"s" %}
-                        selected
-                        {% endif %}
+    <form method="GET" class="request-filters">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label for="request-search" class="form-label">Търсене по заглавие</label>
+                <input
+                    id="request-search"
+                    type="text"
+                    name="search"
+                    placeholder="Заглавие на заявка"
+                    value="{{ selected_search }}"
+                    class="form-control"
                 >
-                    {{ service.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <select name="sort">
-            <option value="newest"
-                    {% if selected_sort == "newest" %}selected{% endif %}>
-                Най-нови първо
-            </option>
-
-            <option value="oldest"
-                    {% if selected_sort == "oldest" %}selected{% endif %}>
-                Най-стари първо
-            </option>
-
-            <option value="budget_low"
-                    {% if selected_sort == "budget_low" %}selected{% endif %}>
-                Най-нисък бюджет
-            </option>
-
-            <option value="budget_high"
-                    {% if selected_sort == "budget_high" %}selected{% endif %}>
-                Най-висок бюджет
-            </option>
-        </select>
-
-        <button type="submit">Филтрирай</button>
-
-        <a href="{% url 'available_requests' %}">Изчисти</a>
-
-    </form>
-
-    {% for job in requests %}
-
-        <div class="request-card">
-
-            <h2>{{ job.title }}</h2>
-
-            <p>{{ job.description|truncatewords:35 }}</p>
-
-            <p>
-                <strong>Град:</strong>
-                {{ job.city }}
-            </p>
-
-            <p>
-                <strong>Клиент:</strong>
-                {{ job.client.username }}
-            </p>
-
-            <p>
-                <strong>Бюджет:</strong>
-                {% budget_range job.budget_min job.budget_max %}
-            </p>
-
-            <div class="services">
-                {% for service in job.services.all %}
-                    <span>{{ service.name }}</span>
-                {% endfor %}
             </div>
 
-            <p>
-                <strong>Публикувана:</strong>
-                {{ job.created_at|date:"d.m.Y" }}
-            </p>
+            <div class="col-12 col-md-6">
+                <label for="request-city" class="form-label">Град</label>
+                <input
+                    id="request-city"
+                    type="text"
+                    name="city"
+                    placeholder="Град"
+                    value="{{ selected_city }}"
+                    class="form-control"
+                >
+            </div>
 
-            <a
-                    href="{% url 'request_detail' job.pk %}"
-                    class="button"
-            >
-                Виж подробности
-            </a>
+            <div class="col-12 col-md-6">
+                <label for="request-service" class="form-label">Услуга</label>
+                <select id="request-service" name="service" class="form-select">
+                    <option value="">Всички услуги</option>
+                    {% for service in services %}
+                        <option
+                            value="{{ service.id }}"
+                            {% if selected_service == service.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ service.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
 
+            <div class="col-12 col-md-6">
+                <label for="request-sort" class="form-label">Сортиране</label>
+                <select id="request-sort" name="sort" class="form-select">
+                    <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>
+                        Най-нови първо
+                    </option>
+                    <option value="oldest" {% if selected_sort == "oldest" %}selected{% endif %}>
+                        Най-стари първо
+                    </option>
+                    <option value="budget_low" {% if selected_sort == "budget_low" %}selected{% endif %}>
+                        Най-нисък бюджет
+                    </option>
+                    <option value="budget_high" {% if selected_sort == "budget_high" %}selected{% endif %}>
+                        Най-висок бюджет
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                <button type="submit" class="btn btn-primary">
+                    Филтрирай
+                </button>
+
+                <a href="{% url 'available_requests' %}" class="btn btn-outline-secondary">
+                    Изчисти
+                </a>
+            </div>
         </div>
+    </form>
 
-    {% empty %}
+    <h2>Налични заявки</h2>
 
-        <div class="request-card">
-            <h2>Няма налични заявки</h2>
-            <p>В момента няма заявки, отговарящи на зададените критерии.</p>
-        </div>
+    <div class="request-results">
+        {% for job in requests %}
+            <article class="request-card">
+                <h2>{{ job.title }}</h2>
 
-    {% endfor %}
+                <p>{{ job.description|truncatewords:35 }}</p>
 
+                <p>
+                    <strong>Град:</strong>
+                    {{ job.city }}
+                </p>
+
+                <p>
+                    <strong>Клиент:</strong>
+                    {{ job.client.username }}
+                </p>
+
+                <p>
+                    <strong>Бюджет:</strong>
+                    {% budget_range job.budget_min job.budget_max %}
+                </p>
+
+                <div class="services">
+                    {% for service in job.services.all %}
+                        <span>{{ service.name }}</span>
+                    {% empty %}
+                        <span>Няма избрани услуги</span>
+                    {% endfor %}
+                </div>
+
+                <p>
+                    <strong>Публикувана:</strong>
+                    {{ job.created_at|date:"d.m.Y" }}
+                </p>
+
+                <div class="request-action">
+                    <a
+                        href="{% url 'request_detail' job.pk %}"
+                        class="btn btn-primary"
+                    >
+                        Виж подробности
+                    </a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="request-empty">
+                <h2>Няма налични заявки</h2>
+                <p>В момента няма заявки, отговарящи на зададените критерии.</p>
+            </div>
+        {% endfor %}
+    </div>
 {% endblock %}
