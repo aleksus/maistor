@@ -1,4 +1,122 @@
+
 {% extends "base.html" %}
+
+{% block title %}Majstor.bg – Намери майстор{% endblock %}
+
+{% block extra_css %}
+    .hero {
+        background: linear-gradient(135deg, #176b55, #10513f);
+        color: white;
+        padding: clamp(2rem, 6vw, 4.5rem) 1.5rem;
+        border-radius: 16px;
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .hero h1 {
+        font-size: clamp(1.8rem, 5vw, 3rem);
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .hero > p {
+        max-width: 650px;
+        margin: 0 auto 1.8rem;
+        font-size: 1.1rem;
+    }
+
+    .search-box {
+        display: flex;
+        gap: 0.6rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .search-box input {
+        flex: 1;
+        min-width: 0;
+        padding: 0.8rem 1rem;
+        border: 0;
+        border-radius: 8px;
+    }
+
+    .search-box button {
+        padding: 0.8rem 1.4rem;
+        border: 0;
+        border-radius: 8px;
+        background: #fff;
+        color: #176b55;
+        font-weight: 700;
+    }
+
+    .categories {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+    }
+
+    .category {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(0, 0, 0, 0.05);
+    }
+
+    .category h3 {
+        color: var(--primary);
+        font-size: 1.2rem;
+    }
+
+    .category p {
+        flex: 1;
+    }
+
+    .category .button,
+    .cta .button {
+        display: inline-block;
+        padding: 0.65rem 1.1rem;
+        border-radius: 8px;
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .category .button:hover,
+    .cta .button:hover {
+        background: var(--primary-dark);
+    }
+
+    .cta {
+        margin-top: 3rem;
+        padding: 2rem;
+        border-radius: 12px;
+        background: #e7f1ed;
+        text-align: center;
+    }
+
+    .cta p {
+        margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 576px) {
+        .search-box {
+            flex-direction: column;
+        }
+
+        .search-box button {
+            width: 100%;
+        }
+
+        .cta {
+            padding: 1.5rem 1rem;
+        }
+    }
+{% endblock %}
 
 {% block content %}
     <section class="hero">
@@ -11,9 +129,10 @@
 
         <form method="GET" action="{% url 'master_list' %}" class="search-box">
             <input
-                    type="text"
-                    name="search"
-                    placeholder="Потърси майстор..."
+                type="text"
+                name="search"
+                placeholder="Потърси майстор..."
+                aria-label="Търсене на майстор"
             >
 
             <button type="submit">Търси</button>
@@ -26,7 +145,6 @@
         <p>Избери каква услуга ти е необходима.</p>
 
         <div class="categories">
-
             {% for category in categories %}
                 <div class="category">
                     <h3>{{ category.name }}</h3>
@@ -34,8 +152,8 @@
                     <p>{{ category.description|default:"Професионални услуги за твоя дом." }}</p>
 
                     <a
-                            href="{% url 'master_list' %}?category={{ category.id }}"
-                            class="button"
+                        href="{% url 'master_list' %}?category={{ category.id }}"
+                        class="button"
                     >
                         Разгледай
                     </a>
@@ -43,7 +161,6 @@
             {% empty %}
                 <p>Все още няма добавени категории.</p>
             {% endfor %}
-
         </div>
     </section>
 
@@ -56,5 +173,4 @@
             Регистрирай се
         </a>
     </section>
-
 {% endblock %}
