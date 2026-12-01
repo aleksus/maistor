@@ -118,7 +118,7 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
-        
+
 # Celery / Redis
 
 REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
@@ -174,11 +174,11 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_BACKEND = (
+    "django.core.mail.backends.console.EmailBackend"
+)
+
+DEFAULT_FROM_EMAIL = "noreply@majstor.bg"
 
 AUTH_USER_MODEL = "accounts.User"
 

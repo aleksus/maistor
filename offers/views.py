@@ -10,7 +10,7 @@ from django.views.generic import (
     UpdateView,
     DeleteView,
 )
-
+from .tasks import send_new_offer_notification
 from accounts.models import MasterProfile
 from job_requests.models import JobRequest
 from .forms import OfferForm
@@ -90,6 +90,12 @@ class CreateOfferView(
         self.object.job_request = job
         self.object.master = master
         self.object.save()
+
+        offer_id = self.object.pk
+
+        transaction.on_commit(
+            lambda: send_new_offer_notification.delay(offer_id)
+        )
 
         messages.success(
             self.request,
