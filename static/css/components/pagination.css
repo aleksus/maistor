@@ -1,0 +1,53 @@
+.pagination {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.page-link {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm) !important;
+    color: var(--color-primary);
+}
+
+.page-link:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+}
+
+.page-item.active .page-link {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+}
+
+.page-link:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.table-responsive {
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+.table {
+    margin-bottom: 0;
+    color: var(--color-text);
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.8rem;
+    border-color: var(--color-border);
+    overflow-wrap: anywhere;
+}
+
+.table thead th {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    font-weight: 700;
+}

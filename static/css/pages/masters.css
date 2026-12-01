@@ -1,0 +1,35 @@
+.master-search,
+.request-filters {
+    margin: 1.5rem 0 2rem;
+    padding: clamp(1rem, 3.5vw, 1.75rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.master-search .form-label,
+.request-filters .form-label {
+    font-weight: 650;
+}
+
+.master-results {
+    margin-bottom: 1.5rem;
+}
+
+.master-card {
+    transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.master-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.master-card .master-description {
+    overflow-wrap: anywhere;
+}
+
+.master-card .master-services ul {
+    overflow-wrap: anywhere;
+}

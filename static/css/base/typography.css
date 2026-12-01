@@ -1,0 +1,62 @@
+body {
+    color: var(--color-text);
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: #1d3028;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.8rem, 5vw, 2.65rem);
+    letter-spacing: -0.035em;
+}
+
+h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+    letter-spacing: -0.025em;
+}
+
+h3 {
+    font-size: clamp(1.12rem, 2.5vw, 1.35rem);
+}
+
+p {
+    color: inherit;
+}
+
+a {
+    color: var(--color-primary);
+    text-underline-offset: 0.18em;
+}
+
+a:hover {
+    color: var(--color-primary-dark);
+}
+
+small,
+.small {
+    color: var(--color-muted);
+}
+
+.eyebrow {
+    margin: 0 0 0.65rem;
+    color: var(--color-primary);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+}

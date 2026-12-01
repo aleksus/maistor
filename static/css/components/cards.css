@@ -1,0 +1,113 @@
+.card,
+.master-card,
+.request-card,
+.job-card,
+.category,
+.review,
+.profile,
+.profile .section,
+.cta {
+    border: 1px solid rgb(220 229 224 / 80%);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.master-card,
+.request-card,
+.job-card,
+.category {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.master-results,
+.request-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: stretch;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.master-card,
+.request-card,
+.job-card {
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+}
+
+.master-card h2,
+.master-card h3,
+.request-card h2,
+.job-card h2 {
+    margin-bottom: 0.9rem;
+}
+
+.master-card h2 a,
+.master-card h3 a {
+    text-decoration: none;
+}
+
+.master-card h2 a:hover,
+.master-card h3 a:hover {
+    text-decoration: underline;
+}
+
+.master-card p,
+.request-card p,
+.job-card p {
+    margin-bottom: 0.75rem;
+}
+
+.master-card .master-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
+
+.master-card .master-services {
+    margin-top: auto;
+    padding-top: 0.75rem;
+}
+
+.master-card .master-services ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.request-card .request-action {
+    margin-top: auto;
+    padding-top: 0.75rem;
+}
+
+.request-card .services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.25rem 0 1rem;
+}
+
+.card img {
+    max-width: 100%;
+}
+
+.profile-avatar {
+    width: 5rem;
+    height: 5rem;
+    object-fit: cover;
+}
+
+@media (min-width: 768px) {
+    .master-results,
+    .request-results {
+        gap: 1.25rem;
+    }
+}

@@ -1,0 +1,34 @@
+.alert {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    overflow-wrap: anywhere;
+}
+
+.alert-success {
+    border-color: #b9decc;
+    background-color: #eaf6ef;
+    color: #185b3d;
+}
+
+.alert-info {
+    border-color: #bfdae5;
+    background-color: #edf6fa;
+    color: var(--color-info);
+}
+
+.alert-warning {
+    border-color: #ecd8a8;
+    background-color: #fff8e7;
+    color: #745300;
+}
+
+.alert-danger {
+    border-color: #efc3c7;
+    background-color: #fff0f1;
+    color: #8e1c29;
+}
+
+.btn-close:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}

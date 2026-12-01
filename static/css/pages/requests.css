@@ -1,0 +1,32 @@
+.request-results {
+    margin-bottom: 1.5rem;
+}
+
+.request-card {
+    transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.request-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.request-card > p:nth-of-type(1) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
+
+.job-card {
+    margin-block: 1rem;
+}
+
+.job-card > .btn {
+    align-self: flex-start;
+    margin: 0.3rem 0.5rem 0 0;
+}
+
+.request-card .services {
+    overflow-wrap: anywhere;
+}
