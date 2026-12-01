@@ -1,168 +1,256 @@
+
 {% extends "base.html" %}
 
-{% block content %}
+{% block title %}Намери майстор – Majstor.bg{% endblock %}
 
+{% block extra_css %}
+    .master-search {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(0, 0, 0, 0.05);
+        margin: 1.5rem 0 2rem;
+    }
+
+    .master-search .form-label {
+        font-weight: 600;
+    }
+
+    .master-results {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 1.25rem;
+        margin-top: 1.25rem;
+    }
+
+    .master-card {
+        display: flex;
+        flex-direction: column;
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(0, 0, 0, 0.05);
+        min-width: 0;
+    }
+
+    .master-card h3 {
+        font-size: 1.25rem;
+        overflow-wrap: anywhere;
+    }
+
+    .master-card h3 a {
+        color: var(--primary);
+        text-decoration: none;
+    }
+
+    .master-card h3 a:hover {
+        text-decoration: underline;
+    }
+
+    .master-card .master-description {
+        overflow-wrap: anywhere;
+    }
+
+    .master-card .master-services {
+        margin-top: 0.5rem;
+    }
+
+    .master-card .master-services ul {
+        padding-left: 1.25rem;
+        margin-bottom: 0;
+    }
+
+    .master-empty {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    @media (max-width: 576px) {
+        .master-search {
+            padding: 1rem;
+        }
+
+        .master-search .btn,
+        .master-search .btn-link {
+            width: 100%;
+        }
+
+        .master-card {
+            padding: 1.2rem;
+        }
+    }
+{% endblock %}
+
+{% block content %}
     <h1>Намери майстор</h1>
 
-    <form method="GET">
+    <form method="GET" class="master-search">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label for="master-search-input" class="form-label">Търсене</label>
+                <input
+                    id="master-search-input"
+                    type="text"
+                    name="search"
+                    value="{{ selected_search }}"
+                    placeholder="Име на майстор"
+                    class="form-control"
+                >
+            </div>
 
-        <p>
-            <label>Търсене:</label>
-            <input
-                type="text"
-                name="search"
-                value="{{ selected_search }}"
-                placeholder="Име на майстор"
-            >
-        </p>
+            <div class="col-12 col-md-6">
+                <label for="master-city" class="form-label">Град</label>
+                <input
+                    id="master-city"
+                    type="text"
+                    name="city"
+                    value="{{ selected_city }}"
+                    placeholder="Например Бургас"
+                    class="form-control"
+                >
+            </div>
 
-        <p>
-            <label>Град:</label>
-            <input
-                type="text"
-                name="city"
-                value="{{ selected_city }}"
-                placeholder="Например Бургас"
-            >
-        </p>
+            <div class="col-12 col-md-6">
+                <label for="master-category" class="form-label">Категория</label>
+                <select id="master-category" name="category" class="form-select">
+                    <option value="">Всички категории</option>
+                    {% for category in categories %}
+                        <option
+                            value="{{ category.id }}"
+                            {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
 
-        <p>
-            <label>Категория:</label>
-            <select name="category">
-                <option value="">Всички категории</option>
+            <div class="col-12 col-md-6">
+                <label for="master-service" class="form-label">Услуга</label>
+                <select id="master-service" name="service" class="form-select">
+                    <option value="">Всички услуги</option>
+                    {% for service in services %}
+                        <option
+                            value="{{ service.id }}"
+                            {% if selected_service == service.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ service.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
 
-                {% for category in categories %}
-                    <option
-                        value="{{ category.id }}"
-                        {% if selected_category == category.id|stringformat:"s" %}
-                            selected
-                        {% endif %}
-                    >
-                        {{ category.name }}
+            <div class="col-12 col-md-6">
+                <label for="master-experience" class="form-label">Минимален опит (години)</label>
+                <input
+                    id="master-experience"
+                    type="number"
+                    name="min_experience"
+                    min="0"
+                    value="{{ selected_min_experience }}"
+                    class="form-control"
+                >
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="master-price" class="form-label">Максимална начална цена (€)</label>
+                <input
+                    id="master-price"
+                    type="number"
+                    name="max_price"
+                    min="0"
+                    step="0.01"
+                    value="{{ selected_max_price }}"
+                    class="form-control"
+                >
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="master-sort" class="form-label">Сортиране</label>
+                <select id="master-sort" name="sort" class="form-select">
+                    <option value="rating" {% if selected_sort == "rating" %}selected{% endif %}>
+                        По рейтинг
                     </option>
-                {% endfor %}
-            </select>
-        </p>
-
-        <p>
-            <label>Услуга:</label>
-            <select name="service">
-                <option value="">Всички услуги</option>
-
-                {% for service in services %}
-                    <option
-                        value="{{ service.id }}"
-                        {% if selected_service == service.id|stringformat:"s" %}
-                            selected
-                        {% endif %}
-                    >
-                        {{ service.name }}
+                    <option value="experience" {% if selected_sort == "experience" %}selected{% endif %}>
+                        По опит
                     </option>
-                {% endfor %}
-            </select>
-        </p>
+                    <option value="price" {% if selected_sort == "price" %}selected{% endif %}>
+                        По цена
+                    </option>
+                </select>
+            </div>
 
-        <p>
-            <label>Минимален опит (години):</label>
-            <input
-                type="number"
-                name="min_experience"
-                min="0"
-                value="{{ selected_min_experience }}"
-            >
-        </p>
+            <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                <button type="submit" class="btn btn-primary">
+                    Търси
+                </button>
 
-        <p>
-            <label>Максимална начална цена:</label>
-            <input
-                type="number"
-                name="max_price"
-                min="0"
-                step="0.01"
-                value="{{ selected_max_price }}"
-            >
-        </p>
-
-        <p>
-            <label>Сортиране:</label>
-            <select name="sort">
-                <option value="rating"
-                    {% if selected_sort == "rating" %}selected{% endif %}>
-                    По рейтинг
-                </option>
-
-                <option value="experience"
-                    {% if selected_sort == "experience" %}selected{% endif %}>
-                    По опит
-                </option>
-
-                <option value="price"
-                    {% if selected_sort == "price" %}selected{% endif %}>
-                    По цена
-                </option>
-            </select>
-        </p>
-
-        <button type="submit">Търси</button>
-        <a href="{% url 'master_list' %}">Изчисти филтрите</a>
-
+                <a href="{% url 'master_list' %}" class="btn btn-outline-secondary">
+                    Изчисти филтрите
+                </a>
+            </div>
+        </div>
     </form>
-
-    <hr>
 
     <h2>Резултати</h2>
 
-    {% for master in masters %}
+    <div class="master-results">
+        {% for master in masters %}
+            <article class="master-card">
+                <h3>
+                    <a href="{% url 'master_detail' master.pk %}">
+                        {{ master.user.username }}
+                    </a>
+                </h3>
 
-        <article>
-            <h3>
-                <a href="{% url 'master_detail' master.pk %}">
-                    {{ master.user.username }}
-                </a>
-            </h3>
+                <p><strong>Град:</strong> {{ master.city }}</p>
 
-            <p><strong>Град:</strong> {{ master.city }}</p>
+                <p>
+                    <strong>Опит:</strong>
+                    {{ master.experience_years }} години
+                </p>
 
-            <p>
-                <strong>Опит:</strong>
-                {{ master.experience_years }} години
+                <p>
+                    <strong>Начална цена:</strong>
+                    {% if master.price_from %}
+                        {{ master.price_from }} €
+                    {% else %}
+                        Не е посочена
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Рейтинг:</strong>
+                    {% if master.avg_rating %}
+                        {{ master.avg_rating|floatformat:1 }}/5
+                        ({{ master.review_count }} отзива)
+                    {% else %}
+                        Все още няма оценки
+                    {% endif %}
+                </p>
+
+                <p class="master-description">
+                    <strong>Описание:</strong>
+                    {{ master.description|truncatewords:30 }}
+                </p>
+
+                <div class="master-services">
+                    <strong>Услуги:</strong>
+                    <ul>
+                        {% for service in master.services.all %}
+                            <li>{{ service.name }}</li>
+                        {% empty %}
+                            <li>Няма добавени услуги</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </article>
+        {% empty %}
+            <p class="master-empty">
+                Няма намерени майстори, отговарящи на зададените критерии.
             </p>
-
-            <p>
-                <strong>Начална цена:</strong>
-                {% if master.price_from %}
-                    {{ master.price_from }} €
-                {% else %}
-                    Не е посочена
-                {% endif %}
-            </p>
-
-            <p>
-                <strong>Рейтинг:</strong>
-                {% if master.avg_rating %}
-                    {{ master.avg_rating|floatformat:1 }}/5
-                    ({{ master.review_count }} отзива)
-                {% else %}
-                    Все още няма оценки
-                {% endif %}
-            </p>
-
-            <p><strong>Описание:</strong> {{ master.description|truncatewords:30 }}</p>
-
-            <p><strong>Услуги:</strong></p>
-            <ul>
-                {% for service in master.services.all %}
-                    <li>{{ service.name }}</li>
-                {% empty %}
-                    <li>Няма добавени услуги</li>
-                {% endfor %}
-            </ul>
-        </article>
-
-        <hr>
-
-    {% empty %}
-        <p>Няма намерени майстори, отговарящи на зададените критерии.</p>
-    {% endfor %}
-
+        {% endfor %}
+    </div>
 {% endblock %}
