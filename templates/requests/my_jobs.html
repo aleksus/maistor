@@ -4,12 +4,6 @@
 
     <h1>Моите заявки</h1>
 
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
-
     <p>
         <a href="{% url 'create_job' %}" class="button">
             + Нова заявка
