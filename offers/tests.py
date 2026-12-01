@@ -1,8 +1,10 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.management import call_command
 from django.test import TestCase
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -10,6 +12,7 @@ from accounts.models import MasterProfile
 from job_requests.models import JobRequest
 from .forms import OfferForm
 from .models import Offer
+from .tasks import send_new_offer_notification
 
 
 class OfferFormTests(TestCase):
@@ -883,3 +886,55 @@ class DeleteOfferViewTests(OfferViewTestMixin, TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertIn("next=", response.url)
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    DEFAULT_FROM_EMAIL="noreply@majstor.bg",
+)
+class SendNewOfferNotificationTests(OfferViewTestMixin, TestCase):
+
+    def test_notification_is_sent_successfully(self):
+        result = send_new_offer_notification.run(self.offer.pk)
+
+        self.assertEqual(len(mail.outbox), 1)
+
+        sent_email = mail.outbox[0]
+
+        self.assertEqual(
+            sent_email.subject,
+            "Получихте нова оферта в Majstor.bg",
+        )
+        self.assertEqual(
+            sent_email.to,
+            [self.client_user.email],
+        )
+        self.assertIn(self.job.title, sent_email.body)
+        self.assertIn("500.00 €", sent_email.body)
+        self.assertIn("5 дни", sent_email.body)
+
+        self.assertEqual(
+            result,
+            f"Известие изпратено до {self.client_user.email}.",
+        )
+
+    def test_notification_is_not_sent_without_client_email(self):
+        self.client_user.email = ""
+        self.client_user.save(update_fields=["email"])
+
+        result = send_new_offer_notification.run(self.offer.pk)
+
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(
+            result,
+            "Клиентът няма посочен имейл адрес.",
+        )
+
+    def test_missing_offer_does_not_send_notification(self):
+        result = send_new_offer_notification.run(999999)
+
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(
+            result,
+            "Офертата не е намерена.",
+        )
