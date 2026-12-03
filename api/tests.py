@@ -47,6 +47,7 @@ class JobRequestAPITests(APITestCase):
 
         self.url = reverse("api:request-list-create")
 
+
     def test_anonymous_user_can_list_categories(self):
         response = self.client.get(
             reverse("api:category-list")
@@ -56,11 +57,12 @@ class JobRequestAPITests(APITestCase):
             response.status_code,
             status.HTTP_200_OK
         )
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(
-            response.data[0]["name"],
-            self.category.name
-        )
+
+        category_names = {
+            item["name"] for item in response.data
+        }
+
+        self.assertIn(self.category.name, category_names)
 
     def test_anonymous_user_can_list_services(self):
         response = self.client.get(
@@ -71,11 +73,13 @@ class JobRequestAPITests(APITestCase):
             response.status_code,
             status.HTTP_200_OK
         )
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(
-            response.data[0]["name"],
-            self.service.name
-        )
+
+        service_names = {
+            item["name"] for item in response.data
+        }
+
+        self.assertIn(self.service.name, service_names)
+
 
     def test_client_can_create_job_request(self):
         self.client.force_authenticate(user=self.client_user)

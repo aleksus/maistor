@@ -750,3 +750,84 @@ class RequestDetailViewTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 404)
+
+
+class ClientRequestIntegrationTests(TestCase):
+    def test_new_client_can_register_and_publish_request_with_services(self):
+        # Подготвяме групите и permissions както при deployment.
+        call_command("setup_groups")
+
+        # Регистрация на нов клиент.
+        registration_response = self.client.post(
+            reverse("register"),
+            {
+                "username": "integration_client",
+                "email": "integration@example.com",
+                "phone": "0888123456",
+                "role": "client",
+                "password1": "StrongPassword123!",
+                "password2": "StrongPassword123!",
+            },
+        )
+
+        self.assertRedirects(
+            registration_response,
+            reverse("client_profile_setup"),
+        )
+
+        user = get_user_model().objects.get(
+            username="integration_client"
+        )
+
+        # Проверяваме групата и правото за публикуване.
+        self.assertTrue(
+            user.groups.filter(name="Клиенти").exists()
+        )
+        self.assertTrue(
+            user.has_perm("requests.add_jobrequest")
+        )
+
+        # Проверяваме, че началните услуги са заредени.
+        service = Service.objects.select_related(
+            "category"
+        ).first()
+
+        self.assertIsNotNone(service)
+
+        # Отваряме формата за нова заявка.
+        form_response = self.client.get(
+            reverse("create_job")
+        )
+
+        self.assertEqual(form_response.status_code, 200)
+        self.assertContains(
+            form_response,
+            service.name,
+        )
+
+        # Публикуваме заявка с избрана услуга.
+        request_response = self.client.post(
+            reverse("create_job"),
+            {
+                "title": "Интеграционен тест",
+                "description": "Проверка на публикуването.",
+                "city": "Бургас",
+                "address": "ул. Тестова 1",
+                "budget_min": "200.00",
+                "budget_max": "500.00",
+                "services": [service.pk],
+                "deadline": "",
+            },
+        )
+
+        self.assertRedirects(
+            request_response,
+            reverse("my_jobs"),
+        )
+
+        job = JobRequest.objects.get(
+            title="Интеграционен тест"
+        )
+
+        self.assertEqual(job.client, user)
+        self.assertIn(service, job.services.all())
