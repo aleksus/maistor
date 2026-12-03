@@ -46,6 +46,7 @@ services:
       ALLOWED_HOSTS: "3.70.168.13,localhost,127.0.0.1"
     command: >
       sh -c "python manage.py migrate &&
+             python manage.py setup_groups &&
              python manage.py collectstatic --noinput &&
              exec gunicorn maistor.wsgi:application --bind 0.0.0.0:8000 --workers 1 --timeout 60"
     depends_on:
