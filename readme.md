@@ -23,6 +23,8 @@
 - PostgreSQL / SQLite
 - Redis
 - Celery
+- Docker и Docker Compose
+- Nginx и Gunicorn
 - HTML, CSS и JavaScript
 
 ## Структура на проекта
@@ -38,7 +40,7 @@
 - `api` – REST API.
 - `common` – общи функционалности и задачи.
 
-## Инсталация и стартиране
+## Инсталация и стартиране локално
 
 ### 1. Клониране на хранилището
 
@@ -57,7 +59,7 @@ python -m venv venv
 
 **Windows:**
 ```bash
-venv\Scripts\activate
+venv\\Scripts\\activate
 ```
 
 **Linux / macOS:**
@@ -75,38 +77,24 @@ pip install -r requirements.txt
 
 Създай `.env` файл в основната директория, като използваш `.env.example` за шаблон.
 
-Попълни необходимите настройки:
+Основните настройки включват:
 
-- `SECRET_KEY`
-- `DEBUG`
-- `ALLOWED_HOSTS`
-- `DB_ENGINE`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASSWORD`
-- `DB_HOST`
-- `DB_PORT`
-- `REDIS_HOST`
-- `REDIS_PORT`
-- `REDIS_PASSWORD`
+- `SECRET_KEY`, `DEBUG` и `ALLOWED_HOSTS`
+- `DB_ENGINE`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` и `DB_PORT`
+- `REDIS_HOST`, `REDIS_PORT` и `REDIS_PASSWORD`
 
 За локална разработка може да използваш SQLite. За PostgreSQL задай `DB_ENGINE=postgresql` и попълни данните за връзка с базата.
 
-**Не публикувай `.env` файла или реални пароли в GitHub.**
+**Не публикувай `.env` файла или реални пароли и ключове в GitHub.**
 
-### 5. Миграции
+### 5. Миграции и потребителски групи
 
 ```bash
 python manage.py migrate
-```
-
-### 6. Създаване на потребителски групи
-
-```bash
 python manage.py setup_groups
 ```
 
-### 7. Стартиране на сървъра
+### 6. Стартиране на сървъра
 
 ```bash
 python manage.py runserver
@@ -116,7 +104,7 @@ python manage.py runserver
 
 `http://127.0.0.1:8000/`
 
-## Celery и Redis
+## Celery и Redis при локална разработка
 
 За изпълнение на фоновите задачи е необходимо Redis да работи и да е конфигуриран в `.env`.
 
@@ -132,6 +120,65 @@ celery -A maistor worker --loglevel=info
 celery -A maistor worker --loglevel=info --pool=solo
 ```
 
+## Стартиране с Docker Compose
+
+За контейнеризирано стартиране са необходими Docker Engine и Docker Compose plugin.
+
+1. Клонирай хранилището и отвори основната директория.
+2. Създай `.env` файл на базата на `.env.example` и попълни подходящи стойности за продукционната среда.
+3. Стартирай услугите:
+
+```bash
+docker compose up -d --build
+```
+
+Провери състоянието им:
+
+```bash
+docker compose ps
+```
+
+Преглед на логовете:
+
+```bash
+docker compose logs -f
+```
+
+Основните Docker Compose услуги са:
+
+- `web` – Django приложение, обслужвано чрез Gunicorn.
+- `db` – PostgreSQL база данни с постоянен Docker volume.
+- `redis` – брокер за фоновите задачи.
+- `celery` – Celery worker за изпълнение на фонови задачи.
+- `nginx` – уеб сървър и reverse proxy; обслужва static/media файловете и препраща заявките към Django.
+
+При тази конфигурация Docker Compose задава адресите на вътрешните услуги за връзка между контейнерите. Не е необходимо да публикуваш базата данни или Redis към публичния интернет.
+
+За спиране на услугите използвай:
+
+```bash
+docker compose down
+```
+
+**Не използвай `docker compose down -v` за обичайно спиране** – опцията `-v` изтрива и постоянните volumes, включително данните в PostgreSQL.
+
+### HTTPS и продукционна конфигурация
+
+Публикуваната инстанция използва HTTPS чрез Nginx и сертификат Let's Encrypt за IP адреса. При ново разгръщане HTTPS конфигурацията изисква валиден сертификат на хоста в директорията, която е монтирана към контейнера Nginx. HTTP-01 challenge пътят се използва за издаване и подновяване на сертификата.
+
+IP сертификатите са краткосрочни. Необходимо е автоматичното подновяване на Certbot да е активно и Nginx да презарежда конфигурацията/сертификата след успешно подновяване.
+
+За продукционна среда:
+
+- Използвай `DEBUG=False`.
+- Задай точните `ALLOWED_HOSTS` и `CSRF_TRUSTED_ORIGINS`.
+- Използвай силен и таен `SECRET_KEY`.
+- Активирай secure cookies и HTTPS redirect.
+- Съхранявай паролите и ключовете само в локалния `.env` файл или в защитена система за secrets.
+- Конфигурирай PostgreSQL, Redis и Celery.
+- Настрой реален имейл доставчик, ако искаш известията да се изпращат до потребителите. В локалната конфигурация имейлите могат да се извеждат в конзолата.
+- Събирай static файловете чрез `collectstatic` и осигури постоянен storage за media файловете.
+
 ## Стартиране на тестовете
 
 За изпълнение на целия тестов набор:
@@ -140,22 +187,29 @@ celery -A maistor worker --loglevel=info --pool=solo
 python manage.py test
 ```
 
-## API
+За проверка на конфигурацията на Django:
 
-Проектът предоставя REST API, реализиран с Django REST Framework. API използва serializers, views и permissions за обработка и защита на заявките.
+```bash
+python manage.py check
+```
 
-## Конфигурация за продукционна среда
+За проверка на продукционните настройки:
 
-За продукционна среда:
+```bash
+python manage.py check --deploy
+```
 
-- Използвай `DEBUG=False`.
-- Задай подходящи `ALLOWED_HOSTS`.
-- Използвай силен и таен `SECRET_KEY`.
-- Конфигурирай PostgreSQL.
-- Конфигурирай Redis и Celery worker.
-- Настрой реален имейл доставчик, ако искаш известията да се изпращат до потребителите.
-- Конфигурирай събирането и обслужването на static и media файлове.
-- Използвай HTTPS.
+## REST API
+
+Проектът предоставя REST API, реализиран с Django REST Framework. API използва serializers, views и permissions за сериализация на данните, обработка на заявките и контрол на достъпа.
+
+## Публикувана версия
+
+Приложението е достъпно на:
+
+**[https://3.70.168.13](https://3.70.168.13)**
+
+Публичната инстанция е учебна демонстрационна среда. Не използвай реални или чувствителни лични данни.
 
 ## Лиценз
 
