@@ -193,6 +193,7 @@ LOGOUT_REDIRECT_URL = "login"
 
 # Security settings
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = not DEBUG
 
 SESSION_COOKIE_SECURE = (
     os.getenv("SESSION_COOKIE_SECURE", "True" if not DEBUG else "False").lower()
